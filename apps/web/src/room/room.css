@@ -1,0 +1,95 @@
+/* Slow movements run in CSS. The mouth follows the text, see chat/speech.ts. */
+
+.room-lamplight {
+  transition: opacity 600ms var(--ease-strong);
+}
+[data-mood='thinking'] .room-lamplight {
+  opacity: 0.35;
+}
+
+.watson-breath {
+  animation: watson-breath 3.8s ease-in-out infinite alternate;
+}
+@keyframes watson-breath {
+  to {
+    transform: translateY(3px);
+  }
+}
+
+.watson-head {
+  transform-origin: 200px 310px;
+  transition: rotate 420ms var(--ease-strong);
+}
+[data-mood='thinking'] .watson-head {
+  rotate: -5deg;
+}
+
+.watson-nod {
+  transition: transform 240ms var(--ease-strong);
+}
+.watson-brows,
+.watson-brows > path {
+  transition: transform 260ms var(--ease-strong);
+}
+[data-mood='thinking'] .watson-brows {
+  transform: translateY(-6px);
+}
+
+.watson-gaze {
+  transition: transform 220ms var(--ease-strong);
+}
+[data-mood='thinking'] .watson-gaze {
+  transform: translate(4px, -4.5px);
+  animation: watson-search 3.8s var(--ease-strong) 220ms infinite;
+}
+@keyframes watson-search {
+  0%,
+  45%,
+  to {
+    transform: translate(4px, -4.5px);
+  }
+  50%,
+  95% {
+    transform: translate(-3px, -4.5px);
+  }
+}
+
+.watson-mouth {
+  transition: transform 70ms linear;
+}
+
+/* Two blinks in a cycle, at uneven intervals. */
+.watson-eyes-open {
+  animation: watson-blink 7.3s steps(1) infinite;
+}
+.watson-eyes-shut {
+  opacity: 0;
+  animation: watson-blink-lids 7.3s steps(1) infinite;
+}
+@keyframes watson-blink {
+  38%,
+  86% {
+    opacity: 0;
+  }
+  40%,
+  88% {
+    opacity: 1;
+  }
+}
+@keyframes watson-blink-lids {
+  38%,
+  86% {
+    opacity: 1;
+  }
+  40%,
+  88% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-mood] * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

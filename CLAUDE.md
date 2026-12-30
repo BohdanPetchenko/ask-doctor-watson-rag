@@ -119,6 +119,16 @@ specification (in Russian): read it before starting a stage.
 - `rewrite-prompt.ts`: a person with two names keeps both ("Hugh Boone" is not searched for as
   "Neville St. Clair" alone). Checked on 2026-12-30 with the 6 follow-ups and 11 other examples.
 
+## Interface
+
+- The look: Watson sits in the Baker Street room (`apps/web/src/room`, plain SVG) and says the answer. Product
+  facts are in `apps/web/PRODUCT.md`. There is one theme, in `index.css`; the room has its own fixed colors.
+- `chat/speech.ts` decides how much of the answer is said and how the mouth moves, one step every 80 ms.
+  `use-speech.ts` runs it. The text on the screen is what has been said, not what has arrived.
+- `room.css` does the slow movements by the mood (`idle`, `thinking`, `speaking`). With reduced motion nothing
+  moves and the text appears as it arrives; most chat tests run this way.
+- `wide:` is the layout with the conversation beside Watson; without it the conversation is under him.
+
 ## Judge
 
 - `evals/judge-prompt.ts` and `JUDGE_MODEL` are frozen: any change makes runs incomparable and needs a new

@@ -36,9 +36,17 @@ function ask(question: string) {
 
 const sentBody = () => JSON.parse(fetchMock.mock.lastCall?.[1]?.body as string) as unknown;
 
+/** Without motion the answer appears as it arrives. */
+let isMotionReduced = true;
+
 beforeEach(() => {
+  isMotionReduced = true;
+  vi.stubGlobal('matchMedia', () => ({
+    matches: isMotionReduced,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }));
   vi.stubGlobal('fetch', fetchMock);
-  Element.prototype.scrollIntoView = vi.fn();
 });
 afterEach(() => {
   cleanup();
@@ -46,24 +54,46 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it('streams the answer, then shows its sources on demand', async () => {
+it('streams the answer, then shows its sources', async () => {
   const reply = openReply();
   render(<App />);
   ask('Who?');
-  await screen.findByText(/consulting his notes/);
+  await screen.findByText(/consult my notes/);
 
   // One event split across two chunks.
   reply.write('data: {"type":"delta","te');
   reply.write('xt":"It was "}\n\n');
   await screen.findByText(/It was/);
-  expect(screen.queryByText(/consulting his notes/)).toBeNull();
-  expect(screen.queryByText(/Sources/)).toBeNull();
+  expect(screen.queryByText(/consult my notes/)).toBeNull();
+  expect(screen.queryByText(/from the stories/)).toBeNull();
 
   reply.send(done('It was Moran.'));
-  fireEvent.click(await screen.findByRole('button', { name: 'Sources (1)' }));
+  const sources = await screen.findByRole('button', { name: '1 line from the stories' });
   expect(await screen.findByText('“It was.”')).toBeTruthy();
   expect(screen.getByText('The Sign of the Four')).toBeTruthy();
   expect(screen.getByText(/It was Moran/)).toBeTruthy();
+  fireEvent.click(sources);
+  await waitFor(() => expect(screen.queryByText('“It was.”')).toBeNull());
+});
+
+it('tells the answer at an even pace and shows the sources at the end', async () => {
+  isMotionReduced = false;
+  const reply = openReply();
+  const { container } = render(<App />);
+  const mood = () => container.querySelector('[data-mood]')?.getAttribute('data-mood');
+  expect(mood()).toBe('idle');
+  ask('Who?');
+  await waitFor(() => expect(mood()).toBe('thinking'));
+
+  reply.send(done('It was Colonel Moran.'));
+  await waitFor(() => expect(mood()).toBe('speaking'));
+  await screen.findByText(/It was/);
+  expect(screen.queryByText(/Moran\./)).toBeNull();
+  expect(screen.queryByText(/from the stories/)).toBeNull();
+
+  await screen.findByText(/It was Colonel Moran\./, undefined, { timeout: 3000 });
+  await screen.findByText(/from the stories/);
+  expect(mood()).toBe('idle');
 });
 
 it('sends earlier turns and shows how a follow-up was understood', async () => {
@@ -71,12 +101,14 @@ it('sends earlier turns and shows how a follow-up was understood', async () => {
   const first = openReply();
   ask('Who was arrested?');
   first.send(done('Moran.'));
-  await screen.findByText(/Sources/);
+  await screen.findByText(/from the stories/);
 
   const second = openReply();
   ask('Why him?');
   second.send({ type: 'rewritten', question: 'Why was Moran arrested?' });
   await screen.findByText(/Why was Moran arrested/);
+  // The sources of an earlier answer are folded.
+  expect(screen.queryByText('“It was.”')).toBeNull();
   expect(sentBody()).toEqual({
     question: 'Why him?',
     history: [
@@ -140,7 +172,7 @@ it('does not send an empty question or a second one while busy', async () => {
   expect(fetchMock).not.toHaveBeenCalled();
   openReply();
   ask('Who?');
-  await screen.findByText(/consulting his notes/);
+  await screen.findByText(/consult my notes/);
   ask('And why?');
   expect(fetchMock).toHaveBeenCalledTimes(1);
 });

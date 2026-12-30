@@ -1,9 +1,10 @@
-import { SquarePenIcon } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
+import { type Mood, Room } from '../room/room';
 import { ChatTurn } from './chat-turn';
 import { Composer } from './composer';
 import { useChat } from './use-chat';
+import { useSpeech } from './use-speech';
 
 const EXAMPLES = [
   'Where does Holmes keep his tobacco?',
@@ -11,86 +12,126 @@ const EXAMPLES = [
   'How did Holmes survive the Reichenbach Falls?',
 ];
 
-/** How close to the end the page must be to keep following the answer. */
-const FOLLOW_DISTANCE = 160;
+/** How close to the end the conversation must be to keep following the answer. */
+const FOLLOW_DISTANCE = 40;
+/** Height of the faded edge at the top of the conversation. */
+const FADE_HEIGHT = 32;
 
 export function Chat() {
   const { turns, isBusy, ask, retry, reset } = useChat();
+  const last = turns.at(-1);
+  const { said, isSpeaking, mouth, lean } = useSpeech(last);
   const input = useRef<HTMLTextAreaElement>(null);
-  const end = useRef<HTMLDivElement>(null);
-  const lastId = turns.at(-1)?.id;
+  const log = useRef<HTMLDivElement>(null);
+  const isFollowing = useRef(true);
+  const lastId = last?.id;
 
+  // Must run before the effect below, which does the scrolling.
   useEffect(() => {
-    end.current?.scrollIntoView();
+    isFollowing.current = true;
   }, [lastId]);
 
-  // A reader who has scrolled up is not pulled back.
+  const isTold = last?.status === 'done' && !isSpeaking;
+
+  // Follows the answer as it is told. The sources that come after it must not push the question out
+  // of view. A reader who has scrolled up is not pulled back.
   useEffect(() => {
-    const { scrollHeight, clientHeight, scrollTop } = document.documentElement;
-    if (scrollHeight - clientHeight - scrollTop < FOLLOW_DISTANCE) end.current?.scrollIntoView();
-  }, [turns]);
+    const view = log.current;
+    if (!view || !isFollowing.current) return;
+    const end = view.scrollHeight - view.clientHeight;
+    const question = view.querySelector<HTMLElement>('article:last-child');
+    view.scrollTop =
+      isTold && question
+        ? Math.max(view.scrollTop, Math.min(end, question.offsetTop - FADE_HEIGHT))
+        : end;
+  }, [turns, said, isTold]);
 
   const send = (question: string) => {
     ask(question);
     input.current?.focus();
   };
 
+  let mood: Mood = 'idle';
+  if (last?.status === 'waiting') mood = 'thinking';
+  else if (last?.status === 'writing' || isSpeaking) mood = 'speaking';
+
   return (
-    <div className="mx-auto flex min-h-svh max-w-2xl flex-col px-4">
-      <header className="sticky top-0 z-10 flex h-14 items-center justify-between bg-background">
-        <h1 className="font-serif text-lg font-semibold">Doctor Watson</h1>
+    <div className="relative flex h-svh flex-col overflow-hidden">
+      <header className="z-10 flex shrink-0 items-center justify-between bg-floor px-4 py-2 wide:absolute wide:top-3 wide:right-12 wide:w-(--talk) wide:bg-transparent wide:px-0">
+        <h1 className="text-2xl font-extrabold wide:text-3xl">Doctor Watson</h1>
         <Button
-          variant="ghost"
-          size="sm"
+          variant="outline"
+          className="h-11 border-2 bg-transparent px-4 text-base font-bold"
           disabled={!turns.length}
           onClick={() => {
             reset();
             input.current?.focus();
           }}
         >
-          <SquarePenIcon />
           New conversation
         </Button>
       </header>
 
-      <main className="flex flex-1 flex-col py-6">
-        {turns.length ? (
-          <div role="log" aria-label="Conversation" className="space-y-10">
-            {turns.map((turn) => (
-              <ChatTurn key={turn.id} turn={turn} onRetry={retry} />
-            ))}
-          </div>
-        ) : (
-          <div className="my-auto space-y-6">
-            <div className="space-y-2">
-              <h2 className="font-serif text-3xl text-balance">
-                Which of our cases shall we revisit?
-              </h2>
-              <p className="text-muted-foreground">
-                Dr. Watson answers from the sixty original stories and shows the lines he relies on.
-              </p>
-            </div>
-            <ul className="flex flex-col items-start gap-2">
-              {EXAMPLES.map((question) => (
-                <li key={question}>
-                  <Button
-                    variant="outline"
-                    className="h-auto py-2 text-left whitespace-normal"
-                    onClick={() => send(question)}
-                  >
-                    {question}
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-        <div ref={end} className="scroll-mb-40" />
-      </main>
+      {/* Narrow screens show only the part of the room around the armchair. */}
+      <div className="relative h-[min(38svh,max(16.75rem,35vw))] shrink-0 overflow-hidden wide:absolute wide:inset-0 wide:h-auto">
+        <div className="absolute top-0 -left-1.5 w-[max(48rem,101%)] -translate-y-[29.5%] wide:top-auto wide:bottom-0 wide:left-0 wide:w-[max(100%,160svh)] wide:translate-y-0">
+          <Room mood={mood} mouth={mouth} lean={lean} />
+        </div>
+      </div>
 
-      <footer className="sticky bottom-0 bg-background pb-4">
+      <main className="flex min-h-0 flex-1 flex-col gap-3 px-4 pb-4 wide:absolute wide:top-19 wide:right-12 wide:bottom-7 wide:w-(--talk) wide:gap-4 wide:p-0">
+        {/* On wide screens the padding on the left leaves room for the tail of the bubble. */}
+        <div
+          ref={log}
+          tabIndex={0}
+          className="relative flex min-h-0 flex-1 scrollbar-thin flex-col overflow-y-auto pt-4 pb-2 outline-none focus-visible:ring-3 focus-visible:ring-ring wide:-ml-15 wide:mask-[linear-gradient(transparent,black_2rem)] wide:pt-8 wide:pl-15"
+          onScroll={({ currentTarget: { scrollHeight, clientHeight, scrollTop } }) => {
+            isFollowing.current = scrollHeight - clientHeight - scrollTop < FOLLOW_DISTANCE;
+          }}
+        >
+          {turns.length ? (
+            <div role="log" aria-label="Conversation" className="space-y-7 wide:mt-auto">
+              {turns.map((turn) => (
+                <ChatTurn
+                  key={turn.id}
+                  turn={turn}
+                  isLast={turn === last}
+                  said={turn === last ? said : turn.text}
+                  onRetry={retry}
+                />
+              ))}
+            </div>
+          ) : (
+            <Welcome onPick={send} />
+          )}
+        </div>
         <Composer isBusy={isBusy} inputRef={input} onSend={send} />
-      </footer>
+      </main>
+    </div>
+  );
+}
+
+function Welcome({ onPick }: { onPick: (question: string) => void }) {
+  return (
+    <div className="wide:mt-auto">
+      <h2 className="text-3xl leading-tight font-extrabold text-balance wide:text-4xl">
+        Which of our cases shall we revisit?
+      </h2>
+      <p className="mt-3 mb-6 text-lg text-balance text-muted-foreground">
+        Dr. Watson answers from the sixty original stories and shows the lines he relies on.
+      </p>
+      <ul className="flex flex-col items-start gap-2.5">
+        {EXAMPLES.map((question) => (
+          <li key={question}>
+            <Button
+              className="h-auto min-h-11 rounded-xl px-4 py-2 text-left text-lg leading-snug font-bold whitespace-normal"
+              onClick={() => onPick(question)}
+            >
+              {question}
+            </Button>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
