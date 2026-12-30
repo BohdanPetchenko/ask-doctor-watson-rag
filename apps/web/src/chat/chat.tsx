@@ -42,6 +42,11 @@ export function Chat() {
   useEffect(() => {
     const view = log.current;
     if (!view || !isFollowing.current) return;
+    if (!turns.length) {
+      // On a small phone the welcome is taller than its place, and it is read from the top.
+      view.scrollTop = 0;
+      return;
+    }
     const end = view.scrollHeight - view.clientHeight;
     const question = view.querySelector<HTMLElement>('article:last-child');
     view.scrollTop =
@@ -94,9 +99,12 @@ export function Chat() {
         </div>
       </header>
 
-      {/* Narrow screens show only the part of the room around the armchair. */}
-      <div className="relative h-[min(38svh,max(16.75rem,35vw))] shrink-0 overflow-hidden wide:absolute wide:inset-0 wide:h-auto">
-        <div className="absolute top-0 -left-1.5 w-[max(48rem,101%)] -translate-y-[29.5%] wide:top-auto wide:bottom-0 wide:left-0 wide:w-[max(100%,160svh)] wide:translate-y-0">
+      {/*
+        Without the wide layout only the part of the room around the armchair is shown. The top 29.5% are
+        cut off, or more when the window is so low that the chin, at 77.5%, would not fit.
+      */}
+      <div className="relative h-(--scene) shrink-0 overflow-hidden [--scene:min(38svh,max(16.75rem,35vw))] wide:absolute wide:inset-0 wide:h-auto">
+        <div className="absolute top-0 -left-1.5 w-[max(48rem,101%)] translate-y-[min(-29.5%,var(--scene)-77.5%)] wide:top-auto wide:bottom-0 wide:left-0 wide:w-[max(100%,160svh)] wide:translate-y-0">
           <Room mood={mood} mouth={mouth} lean={lean} />
         </div>
       </div>

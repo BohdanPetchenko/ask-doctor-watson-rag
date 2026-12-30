@@ -304,6 +304,22 @@ it('starts over and stops the running request', async () => {
   expect(screen.getByText(/Which of our cases/)).toBeTruthy();
 });
 
+it('opens at the top of the welcome when it does not fit', async () => {
+  const height = vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockReturnValue(400);
+  try {
+    render(<App />);
+    const view = screen.getByText(/Which of our cases/).closest('[tabindex="0"]')!;
+    expect(view.scrollTop).toBe(0);
+    // A conversation is still followed to its end.
+    openReply();
+    ask('Who?');
+    await screen.findByText(/consult my notes/);
+    expect(view.scrollTop).toBe(400);
+  } finally {
+    height.mockRestore();
+  }
+});
+
 it('does not send an empty question or a second one while busy', async () => {
   render(<App />);
   ask('   ');

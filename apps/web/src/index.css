@@ -9,7 +9,7 @@
 @custom-variant dark (&:is(.dark *));
 /* The conversation goes beside Watson, also on a phone held sideways. Otherwise it is under him. */
 @custom-variant wide {
-  @media (min-aspect-ratio: 3/2) and ((min-width: 1101px) or (max-height: 500px)) {
+  @media (min-aspect-ratio: 3/2) and ((min-width: 1000px) or (max-height: 500px)) {
     @slot;
   }
 }
