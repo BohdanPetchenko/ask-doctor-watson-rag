@@ -29,7 +29,7 @@ specification (in Russian): read it before starting a stage.
 - `npm run embed [-- --force]`: compute missing vectors; needed after every ingest (about 7 min)
 - `npm run search -- "question"`: try the search. `npm run eval:retrieval`: hit@5 and MRR, free
 - `npm run eval:answers -- --ids <id,...>`: grade some questions (about $0.01-0.02 each, not saved). With
-  `-- --yes` all 45 (about $0.90): ask the user first. `npm run eval -- --yes` runs both evals
+  `-- --yes` all 45 (about $0.40): ask the user first. `npm run eval -- --yes` runs both evals
 - `npm test`, `npm run lint`, `npm run typecheck`, `npm run format`: run on the host, after
   `npm install`
 
@@ -109,6 +109,8 @@ specification (in Russian): read it before starting a stage.
 - `evals/judge-prompt.ts` and `JUDGE_MODEL` are frozen: any change makes runs incomparable and needs a new
   baseline. `correct` means that everything asked is answered; extra details of the reference are
   optional.
+- Baseline of 2026-12-30: 37 of 45 correct, 37 without unsupported claims. All eight failures lacked
+  facts in the passages.
 - Low `factsInPassages` points at search, otherwise look at the answer prompt.
 - Known weakness of the answers: Haiku mixes up people and places when it retells a passage, for example
   Stangerson's death told as Drebber's.

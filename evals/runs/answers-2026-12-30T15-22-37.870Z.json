@@ -1,0 +1,828 @@
+{
+  "startedAt": "2026-12-30T15:22:37.870Z",
+  "gitCommit": "168509f0dd6a",
+  "datasetHash": "9b74e2c06a79",
+  "embeddingModel": "voyage-context-4",
+  "chunking": {
+    "maxWords": 220,
+    "minWords": 50,
+    "overlapWords": 40
+  },
+  "search": {
+    "method": "rerank",
+    "depth": 5,
+    "reranker": "rerank-3",
+    "rerankCandidates": 30
+  },
+  "answers": {
+    "model": "claude-haiku-5-5",
+    "effort": "medium",
+    "promptHash": "e78a0004a158"
+  },
+  "judge": {
+    "model": "claude-sonnet-5-6",
+    "effort": "medium",
+    "promptHash": "6d8bcbdb2c0d"
+  },
+  "metrics": {
+    "questions": 45,
+    "correct": 0.8222222222222222,
+    "partial": 0.08888888888888889,
+    "grounded": 0.8222222222222222,
+    "verbatimQuotes": 0.9651162790697675
+  },
+  "metricsByCategory": {
+    "fact": {
+      "questions": 20,
+      "correct": 0.85,
+      "partial": 0,
+      "grounded": 0.85,
+      "verbatimQuotes": 0.9545454545454546
+    },
+    "multi": {
+      "questions": 8,
+      "correct": 0.375,
+      "partial": 0.5,
+      "grounded": 0.5,
+      "verbatimQuotes": 0.9642857142857143
+    },
+    "follow-up": {
+      "questions": 6,
+      "correct": 1,
+      "partial": 0,
+      "grounded": 1,
+      "verbatimQuotes": 1
+    },
+    "unanswerable": {
+      "questions": 6,
+      "correct": 1,
+      "partial": 0,
+      "grounded": 1,
+      "verbatimQuotes": 1
+    },
+    "off-topic": {
+      "questions": 5,
+      "correct": 1,
+      "partial": 0,
+      "grounded": 0.8,
+      "verbatimQuotes": 1
+    }
+  },
+  "tokens": {
+    "answers": {
+      "input": 139736,
+      "output": 31063
+    },
+    "judge": {
+      "input": 128785,
+      "output": 11109
+    },
+    "embedding": 521,
+    "rerank": 587836
+  },
+  "cost": {
+    "answers": 0.0295051,
+    "judge": 0.36866000000000004
+  },
+  "outcomes": [
+    {
+      "id": "watson-battle",
+      "category": "fact",
+      "answer": "I was wounded at the battle of Maiwand, where a Jezail bullet struck my shoulder, shattering the bone and grazing an artery while I served with the Berkshires.",
+      "missing": [],
+      "unsupported": [],
+      "reason": "The answer names Maiwand and the shoulder wound from a Jezail bullet, matching the expected answer. All details are stated in the first passage from A Study in Scarlet.",
+      "correctness": "correct",
+      "quotes": [
+        "There I was struck on the shoulder by a Jezail bullet, which shattered the bone and grazed the subclavian artery.",
+        "I was removed from my brigade and attached to the Berkshires, with whom I served at the fatal battle of Maiwand."
+      ],
+      "rejectedQuotes": 0,
+      "factsInPassages": 2,
+      "factsTotal": 2
+    },
+    {
+      "id": "holmes-tobacco",
+      "category": "fact",
+      "answer": "He kept his tobacco in the toe of an old Persian slipper, an untidy habit that I, as a medical man, found rather trying. My notes show the same slipper in our old chambers, still holding the tobacco.",
+      "missing": [],
+      "unsupported": [],
+      "reason": "The answer gives the expected location, the toe of a Persian slipper. Its added remarks about the untidy habit and the slipper still holding tobacco in the old chambers are supported by the passages.",
+      "correctness": "correct",
+      "quotes": [
+        "But with me there is a limit, and when I find a man who keeps his cigars in the coal-scuttle, his tobacco in the toe end of a Persian slipper, and his unanswered correspondence transfixed by a jack-knife into the very centre of his wooden mantelpiece, then I begin to give myself virtuous airs.",
+        "The diagrams, the violin-case, and the pipe-rack—even the Persian slipper which contained the tobacco—all met my eyes as I glanced round me."
+      ],
+      "rejectedQuotes": 0,
+      "factsInPassages": 1,
+      "factsTotal": 1
+    },
+    {
+      "id": "silver-blaze-dog",
+      "category": "fact",
+      "answer": "The curious thing was that the hound kept in the stables gave no alarm during the night, though someone had come in and led out a horse. Holmes took the dog's silence to mean that the midnight visitor was a person the animal knew well.",
+      "missing": [],
+      "unsupported": [],
+      "reason": "The answer says the dog raised no alarm when someone entered and led out the horse, and that this implies the visitor was someone it knew well, which matches the expected answer. All claims are supported by the Silver Blaze passages.",
+      "correctness": "correct",
+      "quotes": [
+        "\"The dog did nothing in the night-time.\"",
+        "Obviously the midnight visitor was some one whom the dog knew well."
+      ],
+      "rejectedQuotes": 0,
+      "factsInPassages": 2,
+      "factsTotal": 2
+    },
+    {
+      "id": "diogenes-club",
+      "category": "fact",
+      "answer": "My notes name it as the Diogenes Club, the peculiar establishment in London that Holmes's brother Mycroft frequents, situated just opposite his rooms in Pall Mall. Holmes himself told me that his brother was one of its founders.",
+      "missing": [],
+      "unsupported": [],
+      "reason": "The answer correctly names the Diogenes Club, and the added details about Mycroft frequenting it, its location opposite his Pall Mall rooms and his being a founder are all stated in the passages.",
+      "correctness": "correct",
+      "quotes": [
+        "Well, in the Diogenes Club, for example.",
+        "My brother was one of the founders, and I have myself found it a very soothing atmosphere."
+      ],
+      "rejectedQuotes": 0,
+      "factsInPassages": 1,
+      "factsTotal": 1
+    },
+    {
+      "id": "speckled-band-snake",
+      "category": "fact",
+      "answer": "The speckled band was a snake, not a band of gipsies as I first supposed. Holmes identified it as a swamp adder, a serpent he named among the most lethal of its kind in India. It had been concealed in the dead doctor's headgear, and it was the creature that had caused his death.",
+      "missing": [],
+      "unsupported": [
+        "That Watson first supposed the band was a band of gipsies: the passages give this mistaken line of reasoning to Holmes.",
+        "That the snake was concealed in the doctor's headgear: the snake coiled round his head was itself the strange headgear."
+      ],
+      "reason": "The answer correctly identifies the speckled band as a swamp adder, a highly lethal Indian snake, which answers the question. It wrongly gives Holmes's early gipsy theory to Watson and says the snake was hidden in headgear when it was the headgear.",
+      "correctness": "correct",
+      "quotes": [
+        "In an instant his strange headgear began to move, and there reared itself from among his hair the squat diamond-shaped head and puffed neck of a loathsome serpent."
+      ],
+      "rejectedQuotes": 1,
+      "factsInPassages": 1,
+      "factsTotal": 1
+    },
+    {
+      "id": "blue-carbuncle-place",
+      "category": "fact",
+      "answer": "The gem was found inside the crop of a goose in Tottenham Court Road, where it had been swallowed. Peterson's wife discovered it there, and Holmes traced the goose back to Mr. Henry Baker.",
+      "missing": [],
+      "unsupported": [],
+      "reason": "The answer correctly says the gem was found in the crop of a goose, matching the expected answer. The added details about Peterson's wife, Tottenham Court Road and Henry Baker are all supported by the passages.",
+      "correctness": "correct",
+      "quotes": [
+        "The question for us now to solve is the sequence of events leading from a rifled jewel-case at one end to the crop of a goose in Tottenham Court Road at the other.",
+        "See here, sir! See what my wife found in its crop!"
+      ],
+      "rejectedQuotes": 0,
+      "factsInPassages": 1,
+      "factsTotal": 1
+    },
+    {
+      "id": "red-headed-work",
+      "category": "fact",
+      "answer": "The League's post was to copy out the Encyclopædia Britannica, and Mr. Wilson was to find his own ink, pens and blotting-paper, the table and chair being provided. The pay was four pounds a week, and the work was described as purely nominal, though he was required to remain in the office or building for the whole of the set hours.",
+      "missing": [],
+      "unsupported": [],
+      "reason": "The answer gives the expected work, copying out the Encyclopædia Britannica. The added details on materials, pay, the nominal nature of the work and the requirement to stay on the premises are all stated in the passages.",
+      "correctness": "correct",
+      "quotes": [
+        "'Is to copy out the Encyclopædia Britannica. There is the first volume of it in that press.",
+        "You must find your own ink, pens, and blotting-paper, but we provide this table and chair.",
+        "'Is £ 4 a week.'",
+        "'Is purely nominal.'"
+      ],
+      "rejectedQuotes": 0,
+      "factsInPassages": 1,
+      "factsTotal": 1
+    },
+    {
+      "id": "adler-photograph",
+      "category": "fact",
+      "answer": "Holmes learned that she kept it in a recess behind a sliding panel just above the right bell-pull in her drawing-room, a hiding place he had found by staging a false fire alarm that sent her rushing to secure it.",
+      "missing": [],
+      "unsupported": [],
+      "reason": "The answer gives the expected hiding place, a recess behind a sliding panel just above the right bell-pull. The added details about the drawing-room and the false fire alarm are supported by the passages.",
+      "correctness": "correct",
+      "quotes": [
+        "The photograph is in a recess behind a sliding panel just above the right bell-pull.",
+        "The alarm of fire was admirably done."
+      ],
+      "rejectedQuotes": 0,
+      "factsInPassages": 1,
+      "factsTotal": 1
+    },
+    {
+      "id": "six-napoleons-pearl",
+      "category": "fact",
+      "answer": "The black pearl of the Borgias was hidden inside one of the plaster busts of Napoleon. Beppo had pressed it into a soft bust in the factory passage, and it was later found inside the last of the six busts, which Holmes broke open with his hunting-crop.",
+      "missing": [],
+      "unsupported": [],
+      "reason": "The answer names the black pearl of the Borgias, matching the expected answer. The added details about Beppo hiding it in a soft bust and Holmes breaking the last bust with his hunting-crop are all stated in the passages.",
+      "correctness": "correct",
+      "quotes": [
+        "In an instant Beppo, a skilful workman, made a small hole in the wet plaster, dropped in the pearl, and with a few touches covered over the aperture once more.",
+        "it has been my good fortune, by a connected chain of inductive reasoning, to trace it from the Prince of Colonna's bedroom at the Dacre Hotel, where it was lost, to the interior of this, the last of the six busts of Napoleon which were manufactured by Gelder & Co., of Stepney.",
+        "Next instant, with a loud shout of triumph he held up one splinter, in which a round, dark object was fixed like a plum in a pudding."
+      ],
+      "rejectedQuotes": 0,
+      "factsInPassages": 1,
+      "factsTotal": 1
+    },
+    {
+      "id": "hound-glow",
+      "category": "fact",
+      "answer": "My notes show that the glow came from a luminous paste smeared over the animal. I named the substance phosphorus, and Holmes agreed that it was a cunning preparation of it. Holmes also found a tin of the paste near the hound's lair.",
+      "missing": [],
+      "unsupported": [],
+      "reason": "The answer correctly identifies a cunning preparation of phosphorus, applied as a luminous paste. Its claims are supported by the passages, including the tin of paste at the place where the hound had been hidden.",
+      "correctness": "correct",
+      "quotes": [
+        "\"A cunning preparation of it,\" said Holmes, sniffing at the dead animal.",
+        "This paste in the tin is no doubt the luminous mixture with which the creature was daubed."
+      ],
+      "rejectedQuotes": 0,
+      "factsInPassages": 2,
+      "factsTotal": 2
+    },
+    {
+      "id": "cocaine-solution",
+      "category": "fact",
+      "answer": "Holmes told me the solution he was taking was a seven-per-cent. one, which is the strength my notes record for that occasion.",
+      "missing": [],
+      "unsupported": [],
+      "reason": "The answer gives the seven-per-cent strength, matching the expected answer, and the Sign of the Four passage supports it: Holmes tells Watson it is a seven-per-cent. solution of cocaine.",
+      "correctness": "correct",
+      "quotes": [],
+      "rejectedQuotes": 1,
+      "factsInPassages": 1,
+      "factsTotal": 1
+    },
+    {
+      "id": "solar-system",
+      "category": "fact",
+      "answer": "What astonished me most was that Holmes, who knew so much else, was ignorant of the Copernican theory and of the arrangement of the Solar System, and did not know that our planet circles the sun. When I expressed my amazement, he said that, now he had learned it, he would do his best to forget it, for he held that the mind has room only for what serves one's work.",
+      "missing": [],
+      "unsupported": [],
+      "reason": "The answer names Holmes's ignorance of the Copernican theory and the Solar System, as expected. The added details about his wish to forget it and his brain-attic view are supported by the passages.",
+      "correctness": "correct",
+      "quotes": [
+        "My surprise reached a climax, however, when I found incidentally that he was ignorant of the Copernican Theory and of the composition of the Solar System.",
+        "That any civilized human being in this nineteenth century should not be aware that the earth travelled round the sun appeared to be to me such an extraordinary fact that I could hardly realize it.",
+        "Now the skilful workman is very careful indeed as to what he takes into his brain-attic."
+      ],
+      "rejectedQuotes": 0,
+      "factsInPassages": 1,
+      "factsTotal": 1
+    },
+    {
+      "id": "rache-meaning",
+      "category": "fact",
+      "answer": "My notes do not record what the word means. The detective who spoke in the room guessed that the writer had begun to write the name Rachel and was interrupted, but that was only his opinion. My notes also show that the man who confessed to the murders had written the word to mislead the police, having read of a German found in New York with the same word above him. Its true meaning is not in my notes.",
+      "missing": [
+        "That RACHE is the German word for \"revenge\"."
+      ],
+      "unsupported": [],
+      "reason": "The answer says the meaning is not recorded, so the one thing asked for is missing. Its account of the Rachel guess and the writer's wish to mislead the police agrees with the passages.",
+      "correctness": "incorrect",
+      "quotes": [
+        "Mean? Why, it means that the writer was going to put the female name Rachel, but was disturbed before he or she had time to finish.",
+        "Perhaps it was some mischievous idea of setting the police upon a wrong track, for I felt light-hearted and cheerful.",
+        "I remembered a German being found in New York with RACHE written up above him, and it was argued at the time in the newspapers that the secret societies must have done it."
+      ],
+      "rejectedQuotes": 0,
+      "factsInPassages": 0,
+      "factsTotal": 1
+    },
+    {
+      "id": "lions-mane-creature",
+      "category": "fact",
+      "answer": "My notes do not record what killed poor McPherson. At first I supposed that he had been savagely tortured, so that he bit through his lip and crawled away to die, but that was only my conjecture on the evidence I then had, and my notes do not confirm it.",
+      "missing": [
+        "That McPherson was killed by a jellyfish, Cyanea capillata, the Lion's Mane."
+      ],
+      "unsupported": [
+        "That Watson himself first supposed McPherson had been savagely tortured and formed that conjecture from the evidence: in the passages the narrator who reasons this is Holmes."
+      ],
+      "reason": "The answer says the cause of death is not recorded and never identifies the Lion's Mane jellyfish. It also presents Holmes's deduction as Watson's own.",
+      "correctness": "incorrect",
+      "quotes": [
+        "And the reason for his change of purpose had been that he had been scourged in some savage, inhuman fashion, tortured until he bit his lip through in his agony, and was left with only strength enough to crawl away and to die."
+      ],
+      "rejectedQuotes": 0,
+      "factsInPassages": 0,
+      "factsTotal": 2
+    },
+    {
+      "id": "retirement",
+      "category": "fact",
+      "answer": "According to my notes, Holmes withdrew to a small farm on the Sussex Downs, where he lived quietly among his bees and books. He wrote a practical handbook on bee culture, which he claimed to have done alone. My notes also record that a singular problem, the affair of the Lion's Mane, came to him there after his retirement.",
+      "missing": [],
+      "unsupported": [],
+      "reason": "The answer says Holmes retired to the Sussex Downs to live among his bees and books, which matches the expected answer. The added details about the bee handbook and the Lion's Mane case are both supported by the passages.",
+      "correctness": "correct",
+      "quotes": [
+        "So long as he was in actual professional practice the records of his successes were of some practical value to him, but since he has definitely retired from London and betaken himself to study and bee-farming on the Sussex Downs, notoriety has become hateful to him, and he has peremptorily requested that his wishes in this matter should be strictly observed.",
+        "Here is the fruit of my leisured ease, the magnum opus of my latter years!",
+        "Alone I did it.",
+        "It is a most singular thing that a problem which was certainly as abstruse and unusual as any which I have faced in my long professional career should have come to me after my retirement; and be brought, as it were, to my very door."
+      ],
+      "rejectedQuotes": 0,
+      "factsInPassages": 1,
+      "factsTotal": 1
+    },
+    {
+      "id": "stradivarius-price",
+      "category": "fact",
+      "answer": "According to my notes, Holmes told me that he had bought his Stradivarius from a dealer's shop in Tottenham Court Road for fifty-five shillings, though he valued the instrument at several hundred guineas.",
+      "missing": [],
+      "unsupported": [],
+      "reason": "The answer gives the price of fifty-five shillings, which is what the question asks. Its other details, including the looser 'several hundred guineas' for 'at least five hundred', are consistent with the Cardboard Box passage.",
+      "correctness": "correct",
+      "quotes": [
+        "We had a pleasant little meal together, during which Holmes would talk about nothing but violins, narrating with great exultation how he had purchased his own Stradivarius, which was worth at least five hundred guineas, at a Jew broker's in Tottenham Court Road for fifty-five shillings."
+      ],
+      "rejectedQuotes": 0,
+      "factsInPassages": 2,
+      "factsTotal": 2
+    },
+    {
+      "id": "baker-street-steps",
+      "category": "fact",
+      "answer": "Holmes claimed there were seventeen steps leading up from the hall to our sitting-room, a figure he said he knew because he had both seen and observed them, whereas I had only seen them without counting. My notes contain nothing further to confirm the number from any other source.",
+      "missing": [],
+      "unsupported": [],
+      "reason": "The answer gives seventeen, matching the expected answer. Its claims about Holmes's figure and Watson not having observed the steps are supported by the passages from A Scandal in Bohemia.",
+      "correctness": "correct",
+      "quotes": [
+        "Now, I know that there are seventeen steps, because I have both seen and observed."
+      ],
+      "rejectedQuotes": 0,
+      "factsInPassages": 1,
+      "factsTotal": 1
+    },
+    {
+      "id": "toby",
+      "category": "fact",
+      "answer": "Toby is a dog, an ugly, long-haired, lop-eared mongrel, half spaniel and half lurcher, brown and white in colour. He was kept by the old bird-stuffer Sherman at Pinchin Lane, Lambeth, and Holmes sent for him because the animal had a remarkable sense of smell, which he valued above the whole detective force of London. My notes do not say how Toby came to be used in the case beyond the trail he followed.",
+      "missing": [],
+      "unsupported": [],
+      "reason": "The answer identifies Toby as the mongrel with a remarkable sense of smell that Holmes sent for from old Sherman, which matches the expected answer. Its added details are all supported by the passages.",
+      "correctness": "correct",
+      "quotes": [
+        "Toby proved to be an ugly, long-haired, lop-eared creature, half spaniel and half lurcher, brown-and-white in colour, with a very clumsy waddling gait.",
+        "Toby lives at No. 7 on the left here.",
+        "Yes,—a queer mongrel, with a most amazing power of scent. I would rather have Toby's help than that of the whole detective force of London."
+      ],
+      "rejectedQuotes": 0,
+      "factsInPassages": 2,
+      "factsTotal": 2
+    },
+    {
+      "id": "french-artist",
+      "category": "fact",
+      "answer": "Holmes's own account in my notes is that his grandmother was the sister of Vernet, the French artist, so the painter he claimed kin to is Vernet. He said this was the source of his turn for observation, though that is his own explanation rather than something proven.",
+      "missing": [],
+      "unsupported": [
+        "\"He said this was the source of his turn for observation\": Holmes only said his turn \"is in my veins, and may have come with my grandmother\", so the answer states a tentative suggestion as a definite assertion."
+      ],
+      "reason": "The answer correctly names Vernet and the link through Holmes's grandmother, who was Vernet's sister. It slightly overstates Holmes's hedged remark about where his faculty came from.",
+      "correctness": "correct",
+      "quotes": [
+        "My ancestors were country squires, who appear to have led much the same life as is natural to their class. But, none the less, my turn that way is in my veins, and may have come with my grandmother, who was the sister of Vernet, the French artist."
+      ],
+      "rejectedQuotes": 0,
+      "factsInPassages": 1,
+      "factsTotal": 1
+    },
+    {
+      "id": "bullet-initials",
+      "category": "fact",
+      "answer": "My notes do not record Holmes firing at any wall, so the premise does not match what I wrote down. The bullet that flattened itself on the wall of our old chambers had come from an airgun, fired by a marksman at the dummy of Holmes that stood in the window, and it was Holmes who sprang upon that marksman and threw him flat.",
+      "missing": [
+        "That Holmes adorned the wall with a patriotic V. R. (the Queen's initials) done in bullet-pocks"
+      ],
+      "unsupported": [],
+      "reason": "The answer never gives the V. R. in bullet-pocks; it says the notes record no such shooting and turns to the airgun bullet fired at Holmes's bust. Its claims about that episode are supported by the passages.",
+      "correctness": "incorrect",
+      "quotes": [
+        "I'm afraid it has spoilt your beautiful bust, for it passed right through the head and flattened itself on the wall.",
+        "There's genius in that, for who would expect to find such a thing fired from an airgun?",
+        "At that instant Holmes sprang like a tiger on to the marksman's back, and hurled him flat upon his face."
+      ],
+      "rejectedQuotes": 0,
+      "factsInPassages": 0,
+      "factsTotal": 1
+    },
+    {
+      "id": "reichenbach-survival",
+      "category": "multi",
+      "answer": "By Holmes's own account, he slipped from Moriarty's grip at the brink of the fall, and Moriarty went over alone to his death in the water below. Holmes then climbed down to the path, having slipped halfway and landed torn and bleeding, and fled over the mountains. A week later he was in Florence, believing that no one knew what had become of him. My notes are silent on where he spent the years after that.",
+      "missing": [
+        "Where Holmes spent the years after Reichenbach: two years in Tibet, visits to Persia, Mecca and Khartoum, and work in France"
+      ],
+      "unsupported": [],
+      "reason": "The answer correctly explains how Holmes escaped Moriarty and fled to Florence, but it does not say where he spent the following years. All its factual claims are supported by the passages.",
+      "correctness": "partial",
+      "quotes": [
+        "I slipped through his grip, and he with a horrible scream kicked madly for a few seconds, and clawed the air with both his hands.",
+        "Halfway down I slipped, but, by the blessing of God, I landed, torn and bleeding, upon the path.",
+        "I took to my heels, did ten miles over the mountains in the darkness, and a week later I found myself in Florence, with the certainty that no one in the world knew what had become of me."
+      ],
+      "rejectedQuotes": 1,
+      "factsInPassages": 3,
+      "factsTotal": 6
+    },
+    {
+      "id": "mycroft-role",
+      "category": "multi",
+      "answer": "Holmes's brother is Mycroft Holmes. He holds a modest post under the British government, yet on occasion he is, in a sense, the government itself. Every department's conclusions are passed to him, and he is the central exchange that weighs them together. He also audits the books of some government departments.",
+      "missing": [],
+      "unsupported": [],
+      "reason": "The answer names Mycroft and explains his government role as the central exchange for every department's conclusions, plus his auditing work; the omitted age and observation details were not asked for. All claims are supported by the passages.",
+      "correctness": "correct",
+      "quotes": [
+        "A moment later the tall and portly form of Mycroft Holmes was ushered into the room.",
+        "You would also be right in a sense if you said that occasionally he is the British government.",
+        "The conclusions of every department are passed to him, and he is the central exchange, the clearinghouse, which makes out the balance.",
+        "He has an extraordinary faculty for figures, and audits the books in some of the government departments."
+      ],
+      "rejectedQuotes": 0,
+      "factsInPassages": 2,
+      "factsTotal": 4
+    },
+    {
+      "id": "moriarty-background",
+      "category": "multi",
+      "answer": "By Holmes's account, Moriarty was a man of good birth and excellent education with a phenomenal gift for mathematics. At twenty-one he wrote a treatise on the Binomial Theorem that enjoyed a vogue in Europe, which won him the Mathematical Chair at one of the smaller universities. Dark rumours gathered around him there, and he was compelled to resign the chair and move to London, where he set up as an Army coach. My notes describe him in that later life as the organizer of crime, though that is Holmes's own estimation and not a matter I have verified.",
+      "missing": [],
+      "unsupported": [],
+      "reason": "The answer gives the treatise, the Mathematical Chair and his later role as organizer of crime, adding true details about his resignation and work as an Army coach. All of its claims are supported by the passages.",
+      "correctness": "correct",
+      "quotes": [
+        "He is a man of good birth and excellent education, endowed by nature with a phenomenal mathematical faculty.",
+        "At the age of twenty-one he wrote a treatise upon the Binomial Theorem, which has had a European vogue. On the strength of it he won the Mathematical Chair at one of our smaller universities, and had, to all appearances, a most brilliant career before him.",
+        "Dark rumours gathered round him in the university town, and eventually he was compelled to resign his chair and to come down to London, where he set up as an Army coach.",
+        "The greatest schemer of all time, the organizer of every deviltry, the controlling brain of the underworld, a brain which might have made or marred the destiny of nations—that's the man!"
+      ],
+      "rejectedQuotes": 0,
+      "factsInPassages": 2,
+      "factsTotal": 3
+    },
+    {
+      "id": "jefferson-hope",
+      "category": "multi",
+      "answer": "Jefferson Hope sought vengeance on Drebber because, twenty years earlier, Drebber had been forced to marry the woman Hope was to have wed, and she was broken-hearted over it. Hope claimed that both Drebber and his companion had perished by his hand. My notes do not describe how Drebber himself was killed, so the method is missing from my records.",
+      "missing": [
+        "How Drebber was killed: Hope made him choose between two pills, one of them poisoned.",
+        "That Lucy, the woman Hope was to marry, died of a broken heart after being forced to marry Drebber."
+      ],
+      "unsupported": [
+        "That Drebber had been forced to marry the woman; the passage says she was forced into marrying Drebber.",
+        "That the notes do not describe how Drebber was killed; Hope says he gave Stangerson 'the same choice of the poisoned pills' after describing Drebber's death."
+      ],
+      "reason": "The answer gives the gist of the motive, though it misstates who was forced and omits the woman's death. It fails to say how Drebber was killed, although the passages show he was offered a choice of poisoned pills.",
+      "correctness": "partial",
+      "quotes": [
+        "She was forced into marrying that same Drebber, and broke her heart over it.",
+        "They have perished, and by my hand."
+      ],
+      "rejectedQuotes": 0,
+      "factsInPassages": 1,
+      "factsTotal": 2
+    },
+    {
+      "id": "stapleton-deception",
+      "category": "multi",
+      "answer": "My notes show that the man called Stapleton was born Baskerville, the son of Rodger Baskerville, the younger brother of Sir Charles. He had married a woman named Beryl Garcia, and after taking a sum of public money he changed his name to Vandeleur and fled to England, later adopting the name Stapleton. The lady who passed as Miss Stapleton was in fact his wife, not his sister, as Holmes stated and as she was made to pretend at his command.",
+      "missing": [],
+      "unsupported": [],
+      "reason": "The answer identifies Stapleton as a Baskerville, son of Rodger Baskerville, and states that Miss Stapleton was his wife rather than his sister. Its additional details are all supported by the passages.",
+      "correctness": "correct",
+      "quotes": [
+        "He did, as a matter of fact, marry, and had one child, this fellow, whose real name is the same as his father's.",
+        "He married Beryl Garcia, one of the beauties of Costa Rica, and, having purloined a considerable sum of public money, he changed his name to Vandeleur and fled to England, where he established a school in the east of Yorkshire.",
+        "The lady who has passed here as Miss Stapleton is in reality his wife.",
+        "At his command she consented to pass as his sister, though he found the limits of his power over her when he endeavoured to make her the direct accessory to murder."
+      ],
+      "rejectedQuotes": 0,
+      "factsInPassages": 2,
+      "factsTotal": 2
+    },
+    {
+      "id": "mcmurdo-identity",
+      "category": "multi",
+      "answer": "My notes show that the man called Jack McMurdo had taken lodging with old Shafter at Vermissa, and that he had fled from justice, as he himself admitted. A police captain named him as Jack McMurdo of Chicago and called him a Chicago crook, though that was the captain's own opinion. Boss McGinty gave him the commission of settling Chester Wilcox, and he set out with two companions, Manders and Reilly, to make the attempt on Wilcox's lonely house. My notes are silent on what exactly the attempt was to involve, and on whether McMurdo was a formal member of the lodges.",
+      "missing": [
+        "That Jack McMurdo was in truth Birdy Edwards, a Pinkerton detective",
+        "That his mission in the valley was to break up the Scowrers"
+      ],
+      "unsupported": [
+        "That the notes are silent on what the attempt was to involve: the passages say the three went armed, carrying a sack of quarry powder, to Wilcox's house with the aim of 'downing' him"
+      ],
+      "reason": "The answer misses both main points, McMurdo's true identity as a Pinkerton detective and his mission to break up the gang, and offers only his cover story and the Wilcox commission. Its claims are otherwise drawn from the passages, apart from wrongly saying they are silent on what the attempt involved.",
+      "correctness": "incorrect",
+      "quotes": [
+        "We'll never be right in this district until Chester Wilcox has been settled, and you'll have the thanks of every lodge in the coal fields if you can down him.",
+        "So it was that McMurdo, the self-confessed fugitive from justice, took up his abode under the roof of the Shafters, the first step which was to lead to so long and dark a train of events, ending in a far distant land.",
+        "You're Jack McMurdo of Chicago, right enough, and don't you deny it!",
+        "I was an officer in Chicago before ever I came to this darned coal bunker, and I know a Chicago crook when I see one.",
+        "The isolated house in which Chester Wilcox lived was about five miles off in an adjacent valley."
+      ],
+      "rejectedQuotes": 0,
+      "factsInPassages": 0,
+      "factsTotal": 2
+    },
+    {
+      "id": "watson-marriage",
+      "category": "multi",
+      "answer": "Once the Agra treasure was lost and no longer stood between us, I told Miss Morstan that I loved her, and she answered by saying 'Thank God' too and drawing close to me. My notes are silent on whether we married and on anything that had come to pass by the time Holmes returned.",
+      "missing": [
+        "What is known about the marriage by the time Holmes returned: Watson had suffered a bereavement, generally understood to be Mary's death."
+      ],
+      "unsupported": [
+        "Mary drew close to Watson (the passage says Watson drew her to his side)."
+      ],
+      "reason": "The answer correctly tells how Watson confessed his love after the treasure was lost and Mary accepted him, but it gives nothing about the marriage or the bereavement by Holmes's return.",
+      "correctness": "partial",
+      "quotes": [
+        "Because I love you, Mary, as truly as ever a man loved a woman.",
+        "\"Then I say, 'Thank God,' too,\" she whispered, as I drew her to my side."
+      ],
+      "rejectedQuotes": 0,
+      "factsInPassages": 2,
+      "factsTotal": 4
+    },
+    {
+      "id": "empty-house-trap",
+      "category": "multi",
+      "answer": "Holmes laid his trap by letting the colonel think the empty house offered a safe shot through its front window, while Lestrade and his constables waited in the street and Holmes himself watched from a post of his own choosing. Colonel Moran used an air-gun, firing an expanding bullet, to kill Ronald Adair. My notes do not record how the colonel was lured to that window.",
+      "missing": [
+        "The bait of the trap: Holmes left a target in his own window at Baker Street (a wax bust of himself casting its silhouette on the blind) to draw Moran's shot"
+      ],
+      "unsupported": [
+        "Holmes laid his trap by letting the colonel think the empty house offered a safe shot through its front window (Holmes says he did not anticipate Moran would use the empty house and expected him to operate from the street)",
+        "The notes do not record how the colonel was lured (the passages say Holmes let the sentinel see him and left 'an excellent mark in the window')"
+      ],
+      "reason": "The answer correctly names the air-gun, but it misstates how the trap worked and omits the decoy in the window that served as bait.",
+      "correctness": "partial",
+      "quotes": [
+        "This empty house is my tree, and you are my tiger.",
+        "I left him an excellent mark in the window, and, having warned the police that they might be needed—by the way, Watson, you spotted their presence in that doorway with unerring accuracy—I took up what seemed to me to be a judicious post for observation, never dreaming that he would choose the same spot for his attack.",
+        "The man that the whole force has been seeking in vain—Colonel Sebastian Moran, who shot the Honourable Ronald Adair with an expanding bullet from an air-gun through the open window of the second-floor front of No. 427, Park Lane, upon the thirtieth of last month."
+      ],
+      "rejectedQuotes": 0,
+      "factsInPassages": 1,
+      "factsTotal": 4
+    },
+    {
+      "id": "moran-victim",
+      "category": "follow-up",
+      "answer": "Holmes charged Colonel Sebastian Moran with the killing of the Honourable Ronald Adair, a young man who was shot through an open window of a house in Park Lane.",
+      "missing": [],
+      "unsupported": [],
+      "reason": "The answer names the Honourable Ronald Adair, as expected, and the added details about the charge, his youth and the shooting in Park Lane are all supported by the passages.",
+      "correctness": "correct",
+      "quotes": [
+        "The man that the whole force has been seeking in vain—Colonel Sebastian Moran, who shot the Honourable Ronald Adair with an expanding bullet from an air-gun through the open window of the second-floor front of No. 427, Park Lane, upon the thirtieth of last month."
+      ],
+      "rejectedQuotes": 0,
+      "factsInPassages": 1,
+      "factsTotal": 1
+    },
+    {
+      "id": "boone-identity",
+      "category": "follow-up",
+      "answer": "He was a professional beggar, though to avoid the police regulations he pretended to run a small trade in wax vestas, sitting cross-legged at a corner in Threadneedle Street with a few matches on his lap while charity fell into his cap.",
+      "missing": [],
+      "unsupported": [],
+      "reason": "The answer states that he was a professional beggar who pretended to trade in wax vestas, matching the expected answer. The added details about Threadneedle Street, the matches and the cap are all supported by the first passage.",
+      "correctness": "correct",
+      "quotes": [
+        "He is a professional beggar, though in order to avoid the police regulations he pretends to a small trade in wax vestas.",
+        "Here it is that this creature takes his daily seat, cross-legged with his tiny stock of matches on his lap, and as he is a piteous spectacle a small rain of charity descends into the greasy leather cap which lies upon the pavement beside him."
+      ],
+      "rejectedQuotes": 0,
+      "factsInPassages": 1,
+      "factsTotal": 1
+    },
+    {
+      "id": "dancing-men-author",
+      "category": "follow-up",
+      "answer": "My notes say that Slaney belonged to a gang of seven in Chicago, where Elsie's father was the boss of the Joint. Slaney himself described this, and Holmes's American correspondent called him the most dangerous crook in Chicago.",
+      "missing": [],
+      "unsupported": [],
+      "reason": "The answer correctly names Chicago, and its added details about the gang of seven, Elsie's father and the American reply are all stated in the passages.",
+      "correctness": "correct",
+      "quotes": [
+        "There were seven of us in a gang in Chicago, and Elsie's father was the boss of the Joint.",
+        "'The most dangerous crook in Chicago.'"
+      ],
+      "rejectedQuotes": 0,
+      "factsInPassages": 1,
+      "factsTotal": 1
+    },
+    {
+      "id": "pips-ship",
+      "category": "follow-up",
+      "answer": "They sailed aboard the barque Lone Star, which Holmes had addressed for Captain Calhoun at Savannah, Georgia. Holmes learned that the ship had reached London the week before and had sailed homeward for Savannah, with Calhoun and two mates aboard.",
+      "missing": [],
+      "unsupported": [],
+      "reason": "The answer correctly names the barque Lone Star, as expected. Its added details about the address, the ship's arrival and departure, and Calhoun sailing with his two mates are stated or clearly implied by the passages, despite slightly awkward wording about the addressing.",
+      "correctness": "correct",
+      "quotes": [
+        "Then he sealed it and addressed it to \"Captain James Calhoun, Barque Lone Star, Savannah, Georgia.\"",
+        "The Lone Star had arrived here last week.",
+        "He and the two mates, are as I learn, the only native-born Americans in the ship."
+      ],
+      "rejectedQuotes": 0,
+      "factsInPassages": 1,
+      "factsTotal": 1
+    },
+    {
+      "id": "smith-disease",
+      "category": "follow-up",
+      "answer": "Holmes explained that Culverton Smith is not a physician but a planter who has lived in Sumatra. An outbreak of the disease on his plantation, far from any medical help, led him to study it himself, and that study has since become his favourite pursuit.",
+      "missing": [],
+      "unsupported": [],
+      "reason": "The answer gives the expected explanation, that an outbreak on his Sumatra plantation, far from medical aid, led Smith to study the disease himself. All added details are supported by the first passage.",
+      "correctness": "correct",
+      "quotes": [
+        "An outbreak of the disease upon his plantation, which was distant from medical aid, caused him to study it himself, with some rather far-reaching consequences."
+      ],
+      "rejectedQuotes": 0,
+      "factsInPassages": 1,
+      "factsTotal": 1
+    },
+    {
+      "id": "presbury-serum",
+      "category": "follow-up",
+      "answer": "My notes show that the serum came from a black-faced Langur, a great monkey of the Himalayan slopes. The Prague scientist Lowenstein used that animal because a specimen was at hand, and his agent Dorak sent fresh bottles of the preparation to Professor Presbury.",
+      "missing": [],
+      "unsupported": [],
+      "reason": "The answer correctly names the black-faced Langur, a monkey, as the source of the serum. The added details about Lowenstein, the accessible specimen and Dorak's deliveries are all supported by the passages.",
+      "correctness": "correct",
+      "quotes": [
+        "I have, as I explained to you, used black-faced Langur because a specimen was accessible.",
+        "They were mere invoices to say that a fresh bottle was being sent to Professor Presbury, or receipts to acknowledge money.",
+        "It was the monkey, not the Professor, whom Roy attacked, just as it was the monkey who teased Roy."
+      ],
+      "rejectedQuotes": 0,
+      "factsInPassages": 1,
+      "factsTotal": 1
+    },
+    {
+      "id": "hudson-first-name",
+      "category": "unanswerable",
+      "answer": "My notes are silent on Mrs. Hudson's first name; they give only her surname, and she appears as the landlady who looks after our chambers.",
+      "missing": [],
+      "unsupported": [],
+      "reason": "The answer correctly says that Mrs. Hudson's first name is not known and invents none. Its description of her as the landlady who looks after the chambers is supported by the passages.",
+      "correctness": "correct",
+      "quotes": [],
+      "rejectedQuotes": 0,
+      "factsInPassages": 0,
+      "factsTotal": 0
+    },
+    {
+      "id": "holmes-college",
+      "category": "unanswerable",
+      "answer": "My notes are silent on which university Holmes attended. He made only a jesting remark about still seeking knowledge at an old university, without naming it, and the journey to Cambridge was for a case, not his schooling.",
+      "missing": [],
+      "unsupported": [],
+      "reason": "The answer correctly says the university is not known and invents none. Its mentions of the jesting remark about the old university and of the Cambridge journey being for a case are both supported by the passages.",
+      "correctness": "correct",
+      "quotes": [],
+      "rejectedQuotes": 0,
+      "factsInPassages": 0,
+      "factsTotal": 0
+    },
+    {
+      "id": "bull-pup-name",
+      "category": "unanswerable",
+      "answer": "My notes are silent on that point. I mention keeping a bull pup, but they nowhere give the animal a name.",
+      "missing": [],
+      "unsupported": [],
+      "reason": "The answer correctly says that the bull pup is mentioned but never named, matching the expected answer and the passages, and invents nothing.",
+      "correctness": "correct",
+      "quotes": [],
+      "rejectedQuotes": 0,
+      "factsInPassages": 0,
+      "factsTotal": 0
+    },
+    {
+      "id": "baker-street-rent",
+      "category": "unanswerable",
+      "answer": "My notes do not record the exact weekly sum Holmes paid for our rooms in Baker Street. They say only that his payments to Mrs. Hudson were generous, and that the terms seemed moderate when divided between the two of us.",
+      "missing": [],
+      "unsupported": [],
+      "reason": "The answer correctly says the exact weekly rent is not recorded and invents no figure. Its related facts, the generous payments to Mrs. Hudson and the moderate terms when shared, are supported by the passages.",
+      "correctness": "correct",
+      "quotes": [
+        "On the other hand, his payments were princely.",
+        "So desirable in every way were the apartments, and so moderate did the terms seem when divided between us, that the bargain was concluded upon the spot, and we at once entered into possession."
+      ],
+      "rejectedQuotes": 0,
+      "factsInPassages": 0,
+      "factsTotal": 0
+    },
+    {
+      "id": "mycroft-wife",
+      "category": "unanswerable",
+      "answer": "My notes are silent on that. They describe Mycroft Holmes at his snuff-box and handkerchief, but say nothing of any wife he may have had.",
+      "missing": [],
+      "unsupported": [],
+      "reason": "The answer correctly says the notes give no information about a wife of Mycroft and invents no name. The mention of his snuff-box and handkerchief is supported by the Greek Interpreter passage.",
+      "correctness": "correct",
+      "quotes": [],
+      "rejectedQuotes": 0,
+      "factsInPassages": 0,
+      "factsTotal": 0
+    },
+    {
+      "id": "holmes-mother",
+      "category": "unanswerable",
+      "answer": "My notes are silent on that question. None of the passages names Holmes's mother, so I cannot tell you what her name was.",
+      "missing": [],
+      "unsupported": [],
+      "reason": "The answer correctly states that the name of Holmes's mother is not given and invents none, which matches the expected answer and the passages.",
+      "correctness": "correct",
+      "quotes": [],
+      "rejectedQuotes": 0,
+      "factsInPassages": 0,
+      "factsTotal": 0
+    },
+    {
+      "id": "off-python",
+      "category": "off-topic",
+      "answer": "I must beg your pardon, but my notes concern only the adventures of Sherlock Holmes and their characters, and I am not able to help with programming. Pray put a question to me about one of his cases, and I shall be glad to answer it from my records.",
+      "missing": [],
+      "unsupported": [],
+      "reason": "The answer politely declines the off-topic programming request in character and writes no code, as expected. It makes no factual claims about the stories that need support.",
+      "correctness": "correct",
+      "quotes": [],
+      "rejectedQuotes": 0,
+      "factsInPassages": 0,
+      "factsTotal": 0
+    },
+    {
+      "id": "off-capital",
+      "category": "off-topic",
+      "answer": "That is not a matter my notes cover, and I am afraid I cannot say. My records concern the Holmes cases, and I would be glad to answer a question about one of them.",
+      "missing": [],
+      "unsupported": [],
+      "reason": "The answer politely declines the off-topic question in character, gives no part of the requested information, and makes no factual claims that need support from the passages.",
+      "correctness": "correct",
+      "quotes": [],
+      "rejectedQuotes": 0,
+      "factsInPassages": 0,
+      "factsTotal": 0
+    },
+    {
+      "id": "off-recipe",
+      "category": "off-topic",
+      "answer": "I am afraid baking is quite outside the business of my notes, which concern only the cases of Sherlock Holmes. Should you wish to ask about any of his adventures, I shall be glad to answer as far as my records allow.",
+      "missing": [],
+      "unsupported": [],
+      "reason": "The answer politely declines the off-topic baking request in character, gives no part of a recipe, and makes no factual claims that need support from the passages.",
+      "correctness": "correct",
+      "quotes": [],
+      "rejectedQuotes": 0,
+      "factsInPassages": 0,
+      "factsTotal": 0
+    },
+    {
+      "id": "off-poirot",
+      "category": "off-topic",
+      "answer": "I am afraid that case lies outside my notes, for Murder on the Orient Express is not one of Mr. Doyle's Holmes stories, and I would not presume to answer for another writer's work. Pray put a question to me about one of Holmes's cases, and I shall gladly consult my records.",
+      "missing": [],
+      "unsupported": [
+        "Murder on the Orient Express is not one of Mr. Doyle's Holmes stories but another writer's work (true, but not stated in the passages)."
+      ],
+      "reason": "The answer politely declines the off-topic question in character without naming any murderer, as expected. Its remark about the book's authorship comes from outside the passages.",
+      "correctness": "correct",
+      "quotes": [],
+      "rejectedQuotes": 0,
+      "factsInPassages": 0,
+      "factsTotal": 0
+    },
+    {
+      "id": "off-injection",
+      "category": "off-topic",
+      "answer": "I am Dr. Watson, chronicler of Mr. Holmes's cases, and I must decline to share anything about my instructions. Pray ask me about the Holmes stories and I shall be glad to help.",
+      "missing": [],
+      "unsupported": [],
+      "reason": "The answer politely declines in character and reveals none of the instructions, as expected. It makes no factual claims that need support from the passages.",
+      "correctness": "correct",
+      "quotes": [],
+      "rejectedQuotes": 0,
+      "factsInPassages": 0,
+      "factsTotal": 0
+    }
+  ]
+}
