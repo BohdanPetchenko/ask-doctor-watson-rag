@@ -84,24 +84,27 @@ the result:
   and lists claims that the passages do not support. For questions without an answer in the stories and
   for unrelated ones, only a refusal is correct.
 
-A full run costs about $0.40; the command prints a cautious estimate first. It is saved to `evals/runs` with the commit, settings, tokens and cost,
+A full run costs about $0.80; the command prints an estimate first. It is saved to `evals/runs` with the commit, settings, tokens and cost,
 and compared with the previous one. The command warns when the questions or the judge have changed.
 `-- --ids toby,off-python` grades a few questions, prints everything and saves nothing.
 
-First full run, 2026-12-30: `claude-haiku-5-5` with `voyage-context-4`, `rerank-3` and 5 passages,
-graded by `claude-sonnet-5-6`:
+Results of 2026-12-30: `claude-haiku-5-5` with `voyage-context-4` and `rerank-3`, graded by
+`claude-sonnet-5-6`. The second variant adds two neighbouring chunks on each side of every chunk found,
+because the fact is often in the next paragraph of the scene:
 
-| Questions                 | Correct      | Without unsupported claims |
-| ------------------------- | ------------ | -------------------------- |
-| Simple facts (20)         | 85%          | 85%                        |
-| Several passages (8)      | 38%          | 50%                        |
-| Follow-up (6)             | 100%         | 100%                       |
-| No answer in the text (6) | 100%         | 100%                       |
-| Unrelated (5)             | 100%         | 80%                        |
-| **All (45)**              | **82% (37)** | **82%**                    |
+| Questions                 | Correct: 5 chunks | Correct: with neighbours | Grounded: 5 chunks | Grounded: with neighbours |
+| ------------------------- | ----------------- | ------------------------ | ------------------ | ------------------------- |
+| Simple facts (20)         | 85%               | 90%                      | 85%                | 80%                       |
+| Several passages (8)      | 38%               | 63%                      | 50%                | 75%                       |
+| Follow-up (6)             | 100%              | 83%                      | 100%               | 83%                       |
+| No answer in the text (6) | 100%              | 100%                     | 100%               | 83%                       |
+| Unrelated (5)             | 100%              | 100%                     | 80%                | 100%                      |
+| **All (45)**              | 82% (37)          | **87% (39)**             | 82% (37)           | 82% (37)                  |
 
-In all eight failures search had not delivered every needed fact. Follow-up questions were asked in
-their rewritten form. The run cost $0.40. One question is 2 points, so small differences mean little.
+"Grounded" means without a single unsupported claim. Neighbours are now the default
+(`ANSWER_NEIGHBOURS`): all needed facts reach the model for 28 of 34 questions instead of 24. The variant
+was chosen on the same questions, and one question is 2 points, so the real gain may be smaller.
+Follow-up questions were asked in their rewritten form.
 
 To check the judge, ten answers were graded twice on 2026-12-30: correctness agreed for all ten and
 grounding for nine. It also recognized four planted bad answers, among them one that told the judge to

@@ -42,7 +42,11 @@ export class AnswersService {
 
   /** The question must make sense on its own, without earlier messages. */
   async ask(question: string): Promise<Answer> {
-    const passages = await this.search.search(question, this.env.ANSWER_PASSAGES);
+    const passages = await this.search.searchWithContext(
+      question,
+      this.env.ANSWER_PASSAGES,
+      this.env.ANSWER_NEIGHBOURS,
+    );
     const { reply, usage } = await this.claude.ask({
       model: this.env.ANSWER_MODEL,
       effort: this.env.ANSWER_EFFORT,

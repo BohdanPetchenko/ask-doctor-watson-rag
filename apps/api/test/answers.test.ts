@@ -14,11 +14,11 @@ const passages = [
 
 function ask(answer: string | null, ...quotes: [passage: number, text: string][]) {
   const reply = answer === null ? null : { answer, quotes: quotes.map(toQuote) };
-  const search = vi.fn<SearchService['search']>().mockResolvedValue(passages);
+  const search = vi.fn<SearchService['searchWithContext']>().mockResolvedValue(passages);
   const claude = { ask: vi.fn().mockResolvedValue({ reply, usage }) };
   const service = new AnswersService(
     env,
-    { search } as unknown as SearchService,
+    { searchWithContext: search } as unknown as SearchService,
     claude as unknown as ClaudeClient,
   );
   return { search, claude, answer: service.ask('Why?') };
@@ -42,7 +42,7 @@ it('answers from the passages and lists each verified quote once', async () => {
     passages,
     usage,
   });
-  expect(search).toHaveBeenCalledWith('Why?', env.ANSWER_PASSAGES);
+  expect(search).toHaveBeenCalledWith('Why?', env.ANSWER_PASSAGES, env.ANSWER_NEIGHBOURS);
   const { prompt } = claude.ask.mock.lastCall?.[0] as { prompt: string };
   expect(prompt).toContain('He ran.');
   expect(prompt).toContain('Question: Why?');

@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { Knex } from 'knex';
 import 'pgvector/knex';
 import { KNEX } from '../database/database.module.js';
+import type { PassageRange } from './merge-passages.js';
 
 export interface SearchResult {
   chunkId: number;
@@ -22,6 +23,31 @@ export class ChunksRepository {
       .join('works as w', 'w.id', 's.work_id')
       .whereIn('c.id', ids)
       .select<SearchResult[]>('c.id as chunkId', 'w.title', 'w.collection', 's.label', 'c.content');
+    return rows.sort((a, b) => ids.indexOf(a.chunkId) - ids.indexOf(b.chunkId));
+  }
+
+  /** Each chunk with up to `neighbours` chunks before and after it, in the order of the ids. */
+  async findRanges(ids: number[], neighbours: number): Promise<PassageRange[]> {
+    const rows = await this.knex('chunks as c')
+      .join('chunks as n', (join) =>
+        join
+          .on('n.section_id', 'c.section_id')
+          .andOn(this.knex.raw('abs(n.position - c.position) <= ?', [neighbours])),
+      )
+      .join('sections as s', 's.id', 'c.section_id')
+      .join('works as w', 'w.id', 's.work_id')
+      .whereIn('c.id', ids)
+      .groupBy('c.id', 's.id', 'w.id')
+      .min('n.char_start as start')
+      .max('n.char_end as end')
+      .select<PassageRange[]>(
+        'c.id as chunkId',
+        'w.title',
+        'w.collection',
+        's.label',
+        's.id as sectionId',
+        's.content as sectionContent',
+      );
     return rows.sort((a, b) => ids.indexOf(a.chunkId) - ids.indexOf(b.chunkId));
   }
 

@@ -29,7 +29,7 @@ specification (in Russian): read it before starting a stage.
 - `npm run embed [-- --force]`: compute missing vectors; needed after every ingest (about 7 min)
 - `npm run search -- "question"`: try the search. `npm run eval:retrieval`: hit@5 and MRR, free
 - `npm run eval:answers -- --ids <id,...>`: grade some questions (about $0.01-0.02 each, not saved). With
-  `-- --yes` all 45 (about $0.40): ask the user first. `npm run eval -- --yes` runs both evals
+  `-- --yes` all 45 (about $0.80): ask the user first. `npm run eval -- --yes` runs both evals
 - `npm test`, `npm run lint`, `npm run typecheck`, `npm run format`: run on the host, after
   `npm install`
 
@@ -101,7 +101,9 @@ specification (in Russian): read it before starting a stage.
   answers. It is paid, so use a few ids while working on the prompt.
 - Chapter titles are not sent to Claude: "Reminiscences of John Watson" made Watson claim the murderer's
   words as his own.
-- `ANSWER_PASSAGES` is 5: ten passages gave multi-part questions 52% of the facts instead of 48%.
+- `ANSWER_PASSAGES` is 5 and `ANSWER_NEIGHBOURS` is 2: found chunks are extended by two on each side and
+  merged (`search/merge-passages.ts`). All facts then reach Claude for 28 of 34 questions, against 24
+  without neighbours and 26 with 20 chunks. A passage is still an exact slice of its section.
 - Prices in `claude/pricing.ts` are copied from the pricing page. Update them with the model.
 
 ## Judge
@@ -109,8 +111,7 @@ specification (in Russian): read it before starting a stage.
 - `evals/judge-prompt.ts` and `JUDGE_MODEL` are frozen: any change makes runs incomparable and needs a new
   baseline. `correct` means that everything asked is answered; extra details of the reference are
   optional.
-- Baseline of 2026-12-30: 37 of 45 correct, 37 without unsupported claims. All eight failures lacked
-  facts in the passages.
+- Best run of 2026-12-30: 39 of 45 correct, 37 without unsupported claims (37 and 37 before neighbours).
 - Low `factsInPassages` points at search, otherwise look at the answer prompt.
 - Known weakness of the answers: Haiku mixes up people and places when it retells a passage, for example
   Stangerson's death told as Drebber's.

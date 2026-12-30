@@ -5,6 +5,7 @@ import { EmbeddingsService } from '../embeddings/embeddings.service.js';
 import { toPassage } from '../embeddings/passage.js';
 import { ChunksRepository, type SearchResult } from './chunks.repository.js';
 import { fuseRankings } from './fuse-rankings.js';
+import { mergePassages } from './merge-passages.js';
 import { RerankerClient } from './reranker.client.js';
 import type { SearchMethod } from './search-method.js';
 
@@ -36,6 +37,19 @@ export class SearchService {
     method: SearchMethod = this.env.SEARCH_METHOD,
   ): Promise<SearchResult[]> {
     return this.chunks.findByIds((await this.rank(question, method)).slice(0, limit));
+  }
+
+  /**
+   * The best chunks together with the text around them. Small chunks are easier to find, but the fact
+   * is often in the next paragraph of the scene. May return fewer passages than chunks.
+   */
+  async searchWithContext(
+    question: string,
+    limit: number,
+    neighbours: number,
+  ): Promise<SearchResult[]> {
+    const ids = (await this.rank(question, this.env.SEARCH_METHOD)).slice(0, limit);
+    return mergePassages(await this.chunks.findRanges(ids, neighbours));
   }
 
   private async rank(question: string, method: SearchMethod): Promise<number[]> {

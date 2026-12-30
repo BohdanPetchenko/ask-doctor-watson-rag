@@ -47,11 +47,13 @@ export class AnswerEvalService {
   /** Rough estimate for Claude in dollars, null when a price is not known. */
   async estimateCost(ids?: string[]): Promise<{ questions: number; cost: number | null }> {
     const { length } = ids ?? (await this.questions.loadVerified()).questions;
-    // Prompts take about 1,300 tokens and a passage up to 500.
-    const usage = { input_tokens: 1_300 + this.env.ANSWER_PASSAGES * 500, output_tokens: 1_200 };
+    // About 1,200 tokens of prompt, 400 for a found chunk and 200 for each chunk around it, because
+    // passages often overlap.
+    const { ANSWER_PASSAGES, ANSWER_NEIGHBOURS, ANSWER_MODEL, JUDGE_MODEL } = this.env;
+    const input_tokens = 1_200 + ANSWER_PASSAGES * (400 + 2 * ANSWER_NEIGHBOURS * 200);
     const cost = addCosts(
-      costInDollars(this.env.ANSWER_MODEL, usage),
-      costInDollars(this.env.JUDGE_MODEL, usage),
+      costInDollars(ANSWER_MODEL, { input_tokens, output_tokens: 1_000 }),
+      costInDollars(JUDGE_MODEL, { input_tokens, output_tokens: 500 }),
     );
     return { questions: length, cost: cost === null ? null : cost * length };
   }
@@ -117,7 +119,10 @@ export class AnswerEvalService {
       datasetHash,
       embeddingModel: this.env.EMBEDDING_MODEL,
       chunking: await this.corpus.getChunking(),
-      search: describeSearch(this.env.SEARCH_METHOD, this.env.ANSWER_PASSAGES, this.env),
+      search: {
+        ...describeSearch(this.env.SEARCH_METHOD, this.env.ANSWER_PASSAGES, this.env),
+        neighbours: this.env.ANSWER_NEIGHBOURS,
+      },
       answers: {
         model: this.env.ANSWER_MODEL,
         effort: this.env.ANSWER_EFFORT,

@@ -28,8 +28,9 @@ const envSchema = z.object({
   ANTHROPIC_API_KEY: optionalKey,
   ANSWER_MODEL: z.string().min(1).default('claude-haiku-5-5'),
   ANSWER_EFFORT: effort.default('medium'),
-  /** How many passages Claude gets. */
+  /** How many chunks search finds for Claude, and how many around each are added to it. */
   ANSWER_PASSAGES: z.coerce.number().int().min(1).max(30).default(5),
+  ANSWER_NEIGHBOURS: z.coerce.number().int().min(0).max(5).default(2),
   /** Grades answers in the evals. Changing it makes runs incomparable. */
   JUDGE_MODEL: z.string().min(1).default('claude-sonnet-5-6'),
   JUDGE_EFFORT: effort.default('medium'),
