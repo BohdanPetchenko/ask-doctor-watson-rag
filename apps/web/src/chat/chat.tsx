@@ -1,10 +1,13 @@
+import { Volume2Icon, VolumeXIcon } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
+import { Toggle } from '@/components/ui/toggle';
 import { type Mood, Room } from '../room/room';
 import { ChatTurn } from './chat-turn';
 import { Composer } from './composer';
 import { useChat } from './use-chat';
 import { useSpeech } from './use-speech';
+import { useVoice } from './use-voice';
 
 const EXAMPLES = [
   'Where does Holmes keep his tobacco?',
@@ -20,7 +23,8 @@ const FADE_HEIGHT = 32;
 export function Chat() {
   const { turns, isBusy, ask, retry, reset } = useChat();
   const last = turns.at(-1);
-  const { said, isSpeaking, mouth, lean } = useSpeech(last);
+  const voice = useVoice(last);
+  const { said, isSpeaking, mouth, lean } = useSpeech(last, voice.heard);
   const input = useRef<HTMLTextAreaElement>(null);
   const log = useRef<HTMLDivElement>(null);
   const isFollowing = useRef(true);
@@ -59,17 +63,31 @@ export function Chat() {
     <div className="relative flex h-svh flex-col overflow-hidden">
       <header className="z-10 flex shrink-0 items-center justify-between bg-floor px-4 py-2 wide:absolute wide:top-3 wide:right-12 wide:w-(--talk) wide:bg-transparent wide:px-0">
         <h1 className="text-2xl font-extrabold wide:text-3xl">Doctor Watson</h1>
-        <Button
-          variant="outline"
-          className="h-11 border-2 bg-transparent px-4 text-base font-bold"
-          disabled={!turns.length}
-          onClick={() => {
-            reset();
-            input.current?.focus();
-          }}
-        >
-          New conversation
-        </Button>
+        <div className="flex gap-2">
+          {voice.isSupported && (
+            <Toggle
+              variant="outline"
+              aria-label="Read answers aloud"
+              title="Read answers aloud"
+              className="size-11 border-2 p-0 aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground [&_svg]:size-5!"
+              pressed={voice.isOn}
+              onPressedChange={voice.toggle}
+            >
+              {voice.isOn ? <Volume2Icon /> : <VolumeXIcon />}
+            </Toggle>
+          )}
+          <Button
+            variant="outline"
+            className="h-11 border-2 bg-transparent px-4 text-base font-bold"
+            disabled={!turns.length}
+            onClick={() => {
+              reset();
+              input.current?.focus();
+            }}
+          >
+            New conversation
+          </Button>
+        </div>
       </header>
 
       {/* Narrow screens show only the part of the room around the armchair. */}

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { App } from '../App';
 import type { ChatEvent } from './chat-api';
@@ -36,11 +36,34 @@ function ask(question: string) {
 
 const sentBody = () => JSON.parse(fetchMock.mock.lastCall?.[1]?.body as string) as unknown;
 
+/** A voice whose events are sent by the test. */
+class FakeUtterance {
+  voice = null;
+  lang = '';
+  onstart?: () => void;
+  onboundary?: (event: { name: string; charIndex: number; charLength: number }) => void;
+  onend?: () => void;
+  onerror?: (event: { error: string }) => void;
+  constructor(readonly text: string) {}
+}
+const utterances: FakeUtterance[] = [];
+const synthesis = {
+  getVoices: () => [],
+  speak: (utterance: FakeUtterance) => void utterances.push(utterance),
+  cancel: vi.fn(),
+};
+const toggleVoice = () =>
+  fireEvent.click(screen.getByRole('button', { name: 'Read answers aloud' }));
+
 /** Without motion the answer appears as it arrives. */
 let isMotionReduced = true;
 
 beforeEach(() => {
   isMotionReduced = true;
+  utterances.length = 0;
+  synthesis.cancel.mockReset();
+  vi.stubGlobal('speechSynthesis', synthesis);
+  vi.stubGlobal('SpeechSynthesisUtterance', FakeUtterance);
   vi.stubGlobal('matchMedia', () => ({
     matches: isMotionReduced,
     addEventListener: vi.fn(),
@@ -94,6 +117,73 @@ it('tells the answer at an even pace and shows the sources at the end', async ()
   await screen.findByText(/It was Colonel Moran\./, undefined, { timeout: 3000 });
   await screen.findByText(/from the stories/);
   expect(mood()).toBe('idle');
+});
+
+it('reads the answer aloud and shows the words as they are read', async () => {
+  isMotionReduced = false;
+  const reply = openReply();
+  render(<App />);
+  toggleVoice();
+  expect(utterances.map(({ text }) => text)).toEqual(['At your service.']);
+  ask('Who?');
+  reply.send({ type: 'delta', text: 'It was Dr. Roylott. He' });
+  await waitFor(() => expect(utterances).toHaveLength(2));
+  expect(utterances[1]?.text).toBe('It was Dr. Roylott. ');
+
+  act(() => {
+    utterances[1]?.onstart?.();
+    utterances[1]?.onboundary?.({ name: 'word', charIndex: 3, charLength: 3 });
+  });
+  await screen.findByText('It was');
+  reply.send(done('It was Dr. Roylott. He kept a snake.'));
+  await waitFor(() => expect(utterances).toHaveLength(3));
+  expect(screen.getByText('It was')).toBeTruthy();
+  expect(screen.queryByText(/from the stories/)).toBeNull();
+
+  act(() => {
+    utterances[1]?.onend?.();
+    utterances[2]?.onstart?.();
+    utterances[2]?.onend?.();
+  });
+  await screen.findByText(/kept a snake\./, undefined, { timeout: 3000 });
+  await screen.findByText(/from the stories/);
+
+  fireEvent.click(screen.getByRole('button', { name: 'New conversation' }));
+  expect(synthesis.cancel).toHaveBeenCalled();
+});
+
+it('follows the time when the voice does not report the words', async () => {
+  isMotionReduced = false;
+  render(<App />);
+  toggleVoice();
+  const reply = openReply();
+  ask('Who?');
+  reply.send(done('Colonel Moran.'));
+  await waitFor(() => expect(utterances).toHaveLength(2));
+  act(() => utterances[1]?.onstart?.());
+  await screen.findByText(/^Colonel M?/, undefined, { timeout: 2000 });
+  await screen.findByText(/Moran\./, undefined, { timeout: 2000 });
+});
+
+it('shows the answer as usual when the voice does not work or is switched off', async () => {
+  isMotionReduced = false;
+  render(<App />);
+  toggleVoice();
+  const first = openReply();
+  ask('Who?');
+  first.send(done('Moran.'));
+  await waitFor(() => expect(utterances).toHaveLength(2));
+  expect(screen.queryByText(/Moran/)).toBeNull();
+  act(() => utterances[1]?.onend?.());
+  await screen.findByText(/Moran\./);
+
+  const second = openReply();
+  ask('Where?');
+  second.send(done('In London.'));
+  await waitFor(() => expect(utterances).toHaveLength(3));
+  toggleVoice();
+  await screen.findByText(/In London\./);
+  expect(utterances).toHaveLength(3);
 });
 
 it('sends earlier turns and shows how a follow-up was understood', async () => {

@@ -127,6 +127,10 @@ specification (in Russian): read it before starting a stage.
   facts are in `apps/web/PRODUCT.md`. There is one theme, in `index.css`; the room has its own fixed colors.
 - `chat/speech.ts` decides how much of the answer is said and how the mouth moves, one step every 80 ms.
   `use-speech.ts` runs it. The text on the screen is what has been said, not what has arrived.
+- The voice (`voice.ts`, `use-voice.ts`) is the speech synthesis of the browser: free and off by default. The
+  user chose Google UK English Male, which only Chrome has: it sends the answer to Google and does not report its
+  words, so the text follows the time. Other browsers use a British voice of the computer. It reads by
+  sentences; if it fails, the text goes on alone. The browser of the Claude app cannot speak: check in Chrome.
 - `room.css` does the slow movements by the mood (`idle`, `thinking`, `speaking`). With reduced motion nothing
   moves and the text appears as it arrives; most chat tests run this way.
 - `wide:` is the layout with the conversation beside Watson; without it the conversation is under him.

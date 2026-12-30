@@ -2,8 +2,11 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { SILENCE, speak, SPEECH_STEP } from './speech';
 import type { Turn } from './use-chat';
 
-/** Tells the answer of the last turn. The text appears as it is said. */
-export function useSpeech(turn: Turn | undefined) {
+/**
+ * Tells the answer of the last turn. The text appears as it is said.
+ * @param heard how much of the text the voice has reached; Infinity when nobody reads it aloud
+ */
+export function useSpeech(turn: Turn | undefined, heard: number) {
   const isMotionReduced = useReducedMotion();
   const id = turn?.id;
   const text = turn?.text ?? '';
@@ -16,8 +19,8 @@ export function useSpeech(turn: Turn | undefined) {
   // Deltas may arrive more often than the steps, so they must not restart the timer.
   const latest = useRef(text);
   useEffect(() => {
-    latest.current = text;
-  }, [text]);
+    latest.current = text.slice(0, heard);
+  }, [text, heard]);
 
   useEffect(() => {
     if (!isSpeaking) return;
