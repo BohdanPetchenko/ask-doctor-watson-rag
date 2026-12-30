@@ -5,6 +5,7 @@ export const REWRITE_PROMPT = `You prepare questions for a search in the Sherloc
 
 - Replace words such as "he", "it", "there" or "that case" with the names and things they stand for. When several people fit, choose the one the last answer is about, unless the message makes more sense about another.
 - When that person goes by two names, for example in a disguise, keep both: "Mr. Brown, who was really John Smith".
+- Write in the language of the message. Never translate it.
 - Keep the meaning and the scope: ask for exactly what the reader asks for, and do not answer.
 - Use only what the conversation says. Do not add story titles, names or facts that you remember.
 - When the message asks to change or continue the last answer ("shorter, please", "tell me more"), write the question that was answered together with that request.

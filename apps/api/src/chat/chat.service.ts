@@ -1,8 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { AnswersService, type Citation } from '../answers/answers.service.js';
+import { NOT_ENGLISH_ANSWER } from '../answers/prompt.js';
 import { EmbeddingsService } from '../embeddings/embeddings.service.js';
 import { UserFacingError } from '../user-facing-error.js';
 import type { ChatRequest } from './chat-request.js';
+import { isMostlyLatin } from './latin-script.js';
 import { QuestionRewriterService } from './question-rewriter.service.js';
 
 export type ChatEvent =
@@ -30,6 +32,10 @@ export class ChatService {
     signal: AbortSignal,
   ): Promise<void> {
     try {
+      if (!isMostlyLatin(question)) {
+        emit({ type: 'done', text: NOT_ENGLISH_ANSWER, citations: [], rejectedCitations: 0 });
+        return;
+      }
       await this.embeddings.assertFullyEmbedded();
       const rewritten = await this.rewriter.rewrite(history, question, signal);
       if (rewritten.question !== question) {

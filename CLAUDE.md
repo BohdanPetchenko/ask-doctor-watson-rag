@@ -115,6 +115,8 @@ specification (in Russian): read it before starting a stage.
 - History lives in the browser. `QuestionRewriterService` turns a follow-up into a standalone question, and
   only that goes to search and to Claude. The evals use the same service; `standalone` in the reference
   set is for the judge and `eval:retrieval`.
+- Questions and answers are in English only. `latin-script.ts` turns away other scripts without a paid
+  request; the answer prompt declines languages such as French. The rewriter must not translate.
 - Throw `UserFacingError` when the message helps the user. Any other error is logged and hidden.
 - `rewrite-prompt.ts`: a person with two names keeps both ("Hugh Boone" is not searched for as
   "Neville St. Clair" alone). Checked on 2026-12-30 with the 6 follow-ups and 11 other examples.

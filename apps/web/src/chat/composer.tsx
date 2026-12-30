@@ -30,7 +30,7 @@ export function Composer({ isBusy, inputRef, onSend }: ComposerProps) {
         ref={inputRef}
         autoFocus
         aria-label="Your question"
-        placeholder="Ask about a case…"
+        placeholder="Ask about a case, in English…"
         className="max-h-40 min-h-11 resize-none border-0 px-3 py-2 text-lg leading-7 placeholder:text-card-foreground/70 focus-visible:ring-0 md:text-lg"
         maxLength={1000}
         value={draft}

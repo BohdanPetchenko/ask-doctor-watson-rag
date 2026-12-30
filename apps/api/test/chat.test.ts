@@ -6,8 +6,10 @@ import request from 'supertest';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { type AskOptions, AnswersService } from '../src/answers/answers.service.js';
 import { readPartialAnswer } from '../src/answers/partial-answer.js';
+import { NOT_ENGLISH_ANSWER } from '../src/answers/prompt.js';
 import { ChatController } from '../src/chat/chat.controller.js';
 import { ChatService } from '../src/chat/chat.service.js';
+import { isMostlyLatin } from '../src/chat/latin-script.js';
 import { QuestionRewriterService } from '../src/chat/question-rewriter.service.js';
 import { ClaudeClient } from '../src/claude/claude.client.js';
 import { ENV } from '../src/config/config.module.js';
@@ -78,6 +80,24 @@ it('rewrites a follow-up before the search', async () => {
   expect(answers.ask.mock.lastCall?.[0]).toBe('Whom did Moran kill?');
   const { prompt } = claude.ask.mock.lastCall?.[0] as { prompt: string };
   expect(prompt).toMatch(/Watson: Colonel Moran\.[^]*Whom did he kill\?/);
+});
+
+it('asks for English without a paid request', async () => {
+  const response = await post({ question: 'Где Холмс хранит табак?', history });
+  expect(events(response.text)).toEqual([
+    { type: 'done', text: NOT_ENGLISH_ANSWER, citations: [], rejectedCitations: 0 },
+  ]);
+  expect(claude.ask).not.toHaveBeenCalled();
+  expect(answers.ask).not.toHaveBeenCalled();
+});
+
+it.each([
+  ['Who is Irène Adler?', true],
+  ['What does "Рахе" mean on the wall?', true],
+  ['221?', true],
+  ['Кто такой Holmes?', false],
+])('checks the script of %s', (question, expected) => {
+  expect(isMostlyLatin(question)).toBe(expected);
 });
 
 it('keeps the question when the rewrite was filtered', async () => {

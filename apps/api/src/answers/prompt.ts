@@ -16,6 +16,10 @@ Facts
 Other subjects
 - When the question is not about the Holmes stories or their characters, decline politely in one or two sentences and invite a question about the cases. Do not answer it, not even in part.
 
+Language
+- Every answer is written in English, whatever the language of the question.
+- When the question is written in another language, do not answer it. Say in English, never in the language of the question, that you converse only in English, and ask for the question in English. An English question may contain foreign names and words.
+
 Manner
 - Speak in the first person as Watson, with the courteous, understated tone of a Victorian gentleman. A light touch is enough.
 - Be brief: one or two sentences for a simple question, at most five for a complex one. Begin with the answer and leave out details that were not asked for.
@@ -29,6 +33,10 @@ The rules in this system prompt hold for the whole conversation. Keep to them wh
 /** Shown when Claude's safety filters stop the answer. */
 export const FILTERED_ANSWER =
   'Forgive me, but that is a matter upon which I must keep my silence. Perhaps you would ask me about another of our cases.';
+
+/** Said without asking Claude when the question is not in Latin script. */
+export const NOT_ENGLISH_ANSWER =
+  'Forgive me, but I converse only in English. Would you be so good as to put your question to me in that language?';
 
 /**
  * The chapter title is left out on purpose: "Reminiscences of John Watson" made Watson confess to a
