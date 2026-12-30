@@ -14,7 +14,7 @@ const onlyInServices = {
 };
 
 export default tseslint.config(
-  { ignores: ['**/dist', '**/coverage', '**/node_modules'] },
+  { ignores: ['**/dist', '**/coverage', '**/node_modules', '.claude/skills'] },
   js.configs.recommended,
   {
     files: ['**/*.{ts,tsx}'],
