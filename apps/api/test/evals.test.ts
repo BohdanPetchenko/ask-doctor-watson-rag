@@ -1,6 +1,5 @@
-import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { loadDataset } from '../src/evals/dataset.js';
+import { QuestionsRepository } from '../src/evals/questions.repository.js';
 import { scoreRetrieval, summarize } from '../src/evals/retrieval-metrics.js';
 import { compareRuns, type RetrievalRun } from '../src/evals/retrieval-runs.js';
 
@@ -9,8 +8,7 @@ const passages = (...contents: string[]) => contents.map((content) => ({ title: 
 
 describe('questions.json', () => {
   it('is valid and covers every category', async () => {
-    const path = fileURLToPath(new URL('../../../evals/questions.json', import.meta.url));
-    const { questions } = await loadDataset(path);
+    const { questions } = await new QuestionsRepository().load();
     expect(questions.length).toBeGreaterThanOrEqual(40);
     expect(new Set(questions.map((question) => question.category)).size).toBe(5);
   });

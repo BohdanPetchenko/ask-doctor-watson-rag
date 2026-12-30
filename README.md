@@ -1,7 +1,7 @@
 # Doctor Watson
 
 A RAG chatbot that answers questions about Sherlock Holmes in the voice of Doctor Watson, using only
-the original stories and showing its sources. Work in progress: texts are ingested, search works, answers are next.
+the original stories and showing its sources. Work in progress: texts are ingested, search works, answers are being added.
 
 **Stack:** React, Vite, Tailwind CSS, shadcn/ui, NestJS, Knex, PostgreSQL with pgvector, Docker Compose.
 
@@ -31,6 +31,7 @@ Open <http://localhost:5173>. The page shows the status of the API, the database
 | `npm run corpus:samples -- [id ...]`          | Print chunks with their metadata; random ones by default           |
 | `npm run embed`                               | Compute missing embeddings; run it after every ingest              |
 | `npm run search -- "question"`                | Print the five closest passages                                    |
+| `npm run ask -- "question"`                   | Answer as Watson with verified quotes (paid API)                   |
 | `npm run eval:retrieval -- [--method rerank]` | Measure search quality and compare with the previous run           |
 | `npm test`                                    | Unit tests (run `npm install` first)                               |
 | `npm run lint` / `npm run typecheck`          | Static checks (run `npm install` first)                            |
@@ -69,6 +70,19 @@ The defaults are local and free. For the best variant, set `EMBEDDING_MODEL=voya
 corpus costs $0.11 (0.9 million tokens) and a question about $0.0007 (13 thousand tokens), both within
 the free allowance of a new account. Voyage needs a payment method on file, otherwise its rate limits
 are too low for the contextual model.
+
+## Architecture
+
+The API is split into feature modules, each with three layers:
+
+| Layer        | Files                            | Role                                              |
+| ------------ | -------------------------------- | ------------------------------------------------- |
+| Presentation | `*.controller.ts`, `*.cli.ts`    | Read the input, call a service, format the output |
+| Business     | `*.service.ts`                   | Search, answers, ingestion, evals                 |
+| Data access  | `*.repository.ts`, `*.client.ts` | PostgreSQL and files; the Voyage and Claude APIs  |
+
+Commands run in the same Nest container as the HTTP API, so the evals measure the code that the chat
+uses. ESLint checks the borders between the layers.
 
 ## Notes
 

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { postToVoyage } from '../voyage/voyage-client.js';
+import type { VoyageClient } from '../voyage/voyage.client.js';
 import type { EmbeddingProvider } from './embedding-provider.js';
 import type { VoyageEmbeddingModel } from './models.js';
 
@@ -19,7 +19,7 @@ export class VoyageEmbeddingProvider implements EmbeddingProvider {
 
   constructor(
     readonly model: VoyageEmbeddingModel,
-    private readonly apiKey: string,
+    private readonly voyage: VoyageClient,
   ) {}
 
   async embedQuery(text: string): Promise<number[]> {
@@ -41,18 +41,13 @@ export class VoyageEmbeddingProvider implements EmbeddingProvider {
     let vectors: z.infer<typeof vectorsSchema>;
     if (this.model.contextual) {
       const body = { ...options, inputs: [texts] };
-      const response = await postToVoyage(
-        this.apiKey,
-        'contextualizedembeddings',
-        body,
-        contextualSchema,
-      );
+      const response = await this.voyage.post('contextualizedembeddings', body, contextualSchema);
       vectors = response.data.flatMap((group) => group.data);
       this.tokensUsed += response.usage.total_tokens;
     } else {
       // Without truncation a passage that is too long is an error, not a silently shortened vector.
       const body = { ...options, input: texts, truncation: false };
-      const response = await postToVoyage(this.apiKey, 'embeddings', body, plainSchema);
+      const response = await this.voyage.post('embeddings', body, plainSchema);
       vectors = response.data;
       this.tokensUsed += response.usage.total_tokens;
     }

@@ -1,10 +1,22 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { loadEnv } from '../src/config/env.js';
 import { createEmbeddingProvider } from '../src/embeddings/embedding-provider.js';
-import { type ChunkToEmbed, toBatches } from '../src/embeddings/embedding-store.js';
+import { toBatches } from '../src/embeddings/batches.js';
+import type { ChunkToEmbed } from '../src/embeddings/embeddings.repository.js';
 import { EMBEDDING_MODELS } from '../src/embeddings/models.js';
-import { createReranker } from '../src/search/reranker.js';
+import { RerankerClient } from '../src/search/reranker.client.js';
 import { VoyageEmbeddingProvider } from '../src/embeddings/voyage-embedding-provider.js';
+import { VoyageClient } from '../src/voyage/voyage.client.js';
+
+const envWithKey = (VOYAGE_API_KEY: string, EMBEDDING_MODEL?: string) =>
+  loadEnv({
+    POSTGRES_USER: 'u',
+    POSTGRES_PASSWORD: 'p',
+    POSTGRES_DB: 'd',
+    VOYAGE_API_KEY,
+    EMBEDDING_MODEL,
+  });
+const client = (key: string) => new VoyageClient(envWithKey(key));
 
 const fetchMock = vi.fn<typeof fetch>();
 const requestBody = () =>
@@ -20,7 +32,7 @@ afterEach(() => {
 const plain = { data: [{ index: 0, embedding: [1] }], usage: { total_tokens: 3 } };
 
 it('marks questions and passages, restores their order and counts tokens', async () => {
-  const provider = new VoyageEmbeddingProvider(EMBEDDING_MODELS['voyage-4-large'], 'key');
+  const provider = new VoyageEmbeddingProvider(EMBEDDING_MODELS['voyage-4-large'], client('key'));
   fetchMock.mockResolvedValueOnce(Response.json(plain));
   expect(await provider.embedQuery('q')).toEqual([1]);
   expect(requestBody()).toMatchObject({ input: ['q'], input_type: 'query' });
@@ -36,7 +48,7 @@ it('marks questions and passages, restores their order and counts tokens', async
 });
 
 it('sends the passages of a section as one group to a contextual model', async () => {
-  const provider = new VoyageEmbeddingProvider(EMBEDDING_MODELS['voyage-context-4'], 'key');
+  const provider = new VoyageEmbeddingProvider(EMBEDDING_MODELS['voyage-context-4'], client('key'));
   const vectors = ['a', 'b'].map((_, index) => ({ index, embedding: [index] }));
   fetchMock.mockResolvedValueOnce(
     Response.json({ data: [{ index: 0, data: vectors }], usage: { total_tokens: 2 } }),
@@ -48,7 +60,10 @@ it('sends the passages of a section as one group to a contextual model', async (
 
 it('retries temporary errors only, and never shows the key', async () => {
   vi.useFakeTimers();
-  const provider = new VoyageEmbeddingProvider(EMBEDDING_MODELS['voyage-4-large'], 'secret-key');
+  const provider = new VoyageEmbeddingProvider(
+    EMBEDDING_MODELS['voyage-4-large'],
+    client('secret-key'),
+  );
   fetchMock
     .mockResolvedValueOnce(new Response('slow down', { status: 429 }))
     .mockResolvedValueOnce(Response.json(plain));
@@ -65,9 +80,7 @@ it('retries temporary errors only, and never shows the key', async () => {
 });
 
 it('returns reranked positions, best first, whatever order the API uses', async () => {
-  const env = { POSTGRES_USER: 'u', POSTGRES_PASSWORD: 'p', POSTGRES_DB: 'd' };
-  expect(() => createReranker(loadEnv(env))).toThrow('VOYAGE_API_KEY');
-  const reranker = createReranker(loadEnv({ ...env, VOYAGE_API_KEY: 'key' }));
+  const reranker = new RerankerClient(envWithKey('key'), client('key'));
   const data = [
     { index: 0, relevance_score: 0.1 },
     { index: 1, relevance_score: 0.9 },
@@ -78,12 +91,11 @@ it('returns reranked positions, best first, whatever order the API uses', async 
   expect(reranker.tokensUsed).toBe(5);
 });
 
-it('needs a key only for Voyage models', () => {
-  const env = { POSTGRES_USER: 'u', POSTGRES_PASSWORD: 'p', POSTGRES_DB: 'd', VOYAGE_API_KEY: '' };
-  expect(createEmbeddingProvider(loadEnv(env)).model.provider).toBe('local');
-  expect(() =>
-    createEmbeddingProvider(loadEnv({ ...env, EMBEDDING_MODEL: 'voyage-4-large' })),
-  ).toThrow('VOYAGE_API_KEY');
+it('needs a key only for Voyage models', async () => {
+  const create = (name?: string) => createEmbeddingProvider(envWithKey('', name), client(''));
+  expect(create().model.provider).toBe('local');
+  await expect(create('voyage-4-large').embedQuery('q')).rejects.toThrow('VOYAGE_API_KEY');
+  expect(fetchMock).not.toHaveBeenCalled();
 });
 
 it('keeps sections whole for a contextual model and splits by size otherwise', () => {

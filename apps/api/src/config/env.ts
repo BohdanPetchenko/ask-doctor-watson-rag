@@ -23,6 +23,10 @@ const envSchema = z.object({
   /** Needed only for Voyage embedding models and for reranking. */
   VOYAGE_API_KEY: optionalKey,
   ANTHROPIC_API_KEY: optionalKey,
+  ANSWER_MODEL: z.string().min(1).default('claude-haiku-5-5'),
+  ANSWER_EFFORT: z.enum(['low', 'medium', 'high', 'xhigh', 'max']).default('medium'),
+  /** How many passages Claude gets. */
+  ANSWER_PASSAGES: z.coerce.number().int().min(1).max(30).default(5),
 });
 
 export type Env = z.infer<typeof envSchema>;

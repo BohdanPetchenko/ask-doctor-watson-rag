@@ -1,5 +1,3 @@
-import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
 import { isHit, type RetrievalMetrics, type RetrievalOutcome } from './retrieval-metrics.js';
 
 export interface RetrievalRun {
@@ -12,23 +10,6 @@ export interface RetrievalRun {
   metrics: RetrievalMetrics;
   metricsByCategory: Record<string, RetrievalMetrics>;
   outcomes: RetrievalOutcome[];
-}
-
-const PREFIX = 'retrieval-';
-
-export async function readLatestRun(directory: string): Promise<RetrievalRun | null> {
-  await mkdir(directory, { recursive: true });
-  // Names contain an ISO date, so they sort by time.
-  const names = (await readdir(directory)).filter((name) => name.startsWith(PREFIX)).sort();
-  const latest = names.at(-1);
-  if (!latest) return null;
-  return JSON.parse(await readFile(join(directory, latest), 'utf8')) as RetrievalRun;
-}
-
-export async function saveRun(directory: string, run: RetrievalRun): Promise<string> {
-  const name = `${PREFIX}${run.startedAt.replaceAll(':', '-')}.json`;
-  await writeFile(join(directory, name), `${JSON.stringify(run, null, 2)}\n`);
-  return name;
 }
 
 /** Lines that describe what changed since the previous run. */

@@ -1,6 +1,4 @@
 import { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
-import type { Knex } from 'knex';
 import { z } from 'zod';
 
 const quoteSchema = z.strictObject({
@@ -46,32 +44,12 @@ export interface Dataset {
   hash: string;
 }
 
-export async function loadDataset(path: string): Promise<Dataset> {
+export function parseDataset(json: string): Dataset {
   const questions = z
     .array(questionSchema)
     .refine((items) => new Set(items.map((item) => item.id)).size === items.length, 'duplicate ids')
-    .parse(JSON.parse(await readFile(path, 'utf8')));
+    .parse(JSON.parse(json));
   // Hashing the parsed data ignores formatting.
   const hash = createHash('sha256').update(JSON.stringify(questions)).digest('hex').slice(0, 12);
   return { questions, hash };
-}
-
-/** Every quote must exist in its work and fit in a chunk; otherwise search could never find it. */
-export async function assertEvidenceExists(knex: Knex, questions: EvalQuestion[]): Promise<void> {
-  const problems: string[] = [];
-  for (const { id, evidence } of questions) {
-    for (const { work, quote } of evidence.flatMap((fact) => fact.anyOf)) {
-      const { rows } = await knex.raw<{ rows: { in_text: boolean; in_chunk: boolean }[] }>(
-        `SELECT coalesce(bool_or(strpos(s.content, :quote) > 0), false) AS in_text,
-                coalesce(bool_or(EXISTS (
-                  SELECT 1 FROM chunks c WHERE c.section_id = s.id AND strpos(c.content, :quote) > 0
-                )), false) AS in_chunk
-         FROM sections s JOIN works w ON w.id = s.work_id WHERE w.title = :work`,
-        { work, quote },
-      );
-      if (!rows[0]?.in_text) problems.push(`${id}: not in "${work}": ${quote}`);
-      else if (!rows[0].in_chunk) problems.push(`${id}: split between chunks: ${quote}`);
-    }
-  }
-  if (problems.length) throw new Error(`Invalid evidence:\n${problems.join('\n')}`);
 }

@@ -1,6 +1,5 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
-import type { Knex } from 'knex';
-import { KNEX } from '../database/database.module.js';
+import { Injectable, Logger } from '@nestjs/common';
+import { HealthRepository } from './health.repository.js';
 
 export interface HealthReport {
   status: 'ok' | 'error';
@@ -13,14 +12,11 @@ export interface HealthReport {
 export class HealthService {
   private readonly logger = new Logger(HealthService.name);
 
-  constructor(@Inject(KNEX) private readonly knex: Knex) {}
+  constructor(private readonly repository: HealthRepository) {}
 
   async check(): Promise<HealthReport> {
     try {
-      const { rows } = await this.knex.raw<{ rows: { extversion: string }[] }>(
-        "SELECT extversion FROM pg_extension WHERE extname = 'vector'",
-      );
-      const pgvector = rows[0]?.extversion ?? null;
+      const pgvector = await this.repository.findPgvectorVersion();
       return { status: pgvector ? 'ok' : 'error', database: 'up', pgvector };
     } catch (error) {
       this.logger.error('Database health check failed', error);

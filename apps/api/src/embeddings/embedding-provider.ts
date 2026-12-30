@@ -1,7 +1,10 @@
 import type { Env } from '../config/env.js';
 import { LocalEmbeddingProvider } from './local-embedding-provider.js';
 import { EMBEDDING_MODELS, type EmbeddingModel } from './models.js';
+import type { VoyageClient } from '../voyage/voyage.client.js';
 import { VoyageEmbeddingProvider } from './voyage-embedding-provider.js';
+
+export const EMBEDDING_PROVIDER = Symbol('EMBEDDING_PROVIDER');
 
 export interface EmbeddingProvider {
   readonly model: EmbeddingModel;
@@ -13,15 +16,12 @@ export interface EmbeddingProvider {
   embedPassages(texts: string[]): Promise<number[][]>;
 }
 
-export function createEmbeddingProvider(env: Env): EmbeddingProvider {
+export function createEmbeddingProvider(env: Env, voyage: VoyageClient): EmbeddingProvider {
   const model: EmbeddingModel = EMBEDDING_MODELS[env.EMBEDDING_MODEL];
   switch (model.provider) {
     case 'local':
       return new LocalEmbeddingProvider(model);
     case 'voyage':
-      if (!env.VOYAGE_API_KEY) {
-        throw new Error(`EMBEDDING_MODEL=${env.EMBEDDING_MODEL} needs VOYAGE_API_KEY in .env`);
-      }
-      return new VoyageEmbeddingProvider(model, env.VOYAGE_API_KEY);
+      return new VoyageEmbeddingProvider(model, voyage);
   }
 }

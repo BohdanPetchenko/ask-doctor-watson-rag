@@ -6,6 +6,7 @@ import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { KNEX } from '../src/database/database.module.js';
 import { HealthController } from '../src/health/health.controller.js';
+import { HealthRepository } from '../src/health/health.repository.js';
 import { HealthService } from '../src/health/health.service.js';
 
 describe('GET /health', () => {
@@ -17,7 +18,7 @@ describe('GET /health', () => {
     vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
     const module = await Test.createTestingModule({
       controllers: [HealthController],
-      providers: [HealthService, { provide: KNEX, useValue: { raw } }],
+      providers: [HealthService, HealthRepository, { provide: KNEX, useValue: { raw } }],
     }).compile();
     app = module.createNestApplication();
     await app.init();

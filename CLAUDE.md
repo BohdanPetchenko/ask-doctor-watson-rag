@@ -42,7 +42,15 @@ specification (in Russian): read it before starting a stage.
   build, and it needs glibc, so do not switch the image to Alpine.
 - Compose mounts only the `src` folders. Changes to dependencies or config files need a rebuild
   (`npm run dev`).
-- Database access goes through Knex: inject `KNEX` in Nest, call `createKnex` in scripts. For vector
+- The API has three layers inside feature modules (`health`, `corpus`, `embeddings`, `search`,
+  `answers`, `evals`): `*.controller.ts` and `*.cli.ts` handle input and output, `*.service.ts` hold the
+  logic, `*.repository.ts` (database, files) and `*.client.ts` (Voyage, Claude) reach the outside. Calls
+  go down only. ESLint rejects Knex outside repositories and repositories in controllers or commands.
+- Pure functions (`chunk.ts`, `fuse-rankings.ts`, `retrieval-metrics.ts`) stay plain, without DI.
+- Commands use `runCli` from `cli.ts`, which starts the Nest container. They run from `dist`
+  (`nest build && node dist/...`), because `tsx` does not emit the metadata that injection needs.
+- API keys are checked on first use, not at startup, so the app starts without them.
+- Database access goes through Knex: inject `KNEX` into a repository. For vector
   search use `pgvector/knex`; use `knex.raw` when a query is clearer as SQL.
 - Never edit a migration that has been committed; add a new one.
 - TypeScript stays on 6.0 until Nest CLI and typescript-eslint support 7.
@@ -50,7 +58,7 @@ specification (in Russian): read it before starting a stage.
 ## Corpus
 
 - Pipeline in `apps/api/src/corpus`: download, `clean.ts`, `parse.ts` (works and sections, checked
-  against the counts in `manifest.ts`), `chunk.ts`, `store.ts`.
+  against the counts in `manifest.ts`), `chunk.ts`. `corpus.service.ts` runs it.
 - `chunks.content` is exactly `sections.content.slice(char_start, char_end)`. Keep it that way: quote
   checks rely on it, and eval references should point to text, not to chunk ids, because ids change
   on every re-chunking.
@@ -79,6 +87,20 @@ specification (in Russian): read it before starting a stage.
   BM25 helps bge but lowers both Voyage models. The references were tightened on 2026-12-30, so
   earlier runs do not compare.
 - `evals/runs/` is history and is committed.
+
+## Answers
+
+- `answers/answers.service.ts` asks for JSON with the answer and its quotes, then checks that every quote
+  is in the passage it names; others are hidden and counted. No quotes means a refusal or an
+  ungrounded answer.
+- Claude's Citations were tried first (2026-12-30): the model then pasted passages into the answer (14
+  words in a row on average, against 4.5 with JSON), whatever the prompt said.
+- `npm run ask -- --ids toby,off-python` runs questions from the eval set and prints the reference
+  answers. It is paid, so use a few ids while working on the prompt.
+- Chapter titles are not sent to Claude: "Reminiscences of John Watson" made Watson claim the murderer's
+  words as his own.
+- `ANSWER_PASSAGES` is 5: ten passages gave multi-part questions 52% of the facts instead of 48%.
+- Prices in `answers/pricing.ts` are copied from the pricing page. Update them with the model.
 
 ## RAG constraints
 

@@ -19,6 +19,9 @@ x-api: &api
     GIT_COMMIT: ${GIT_COMMIT:-}
     VOYAGE_API_KEY: ${VOYAGE_API_KEY:-}
     ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    ANSWER_MODEL: ${ANSWER_MODEL:-claude-haiku-5-5}
+    ANSWER_EFFORT: ${ANSWER_EFFORT:-medium}
+    ANSWER_PASSAGES: ${ANSWER_PASSAGES:-5}
   volumes:
     - ./apps/api/src:/app/apps/api/src
     - ./data:/app/data

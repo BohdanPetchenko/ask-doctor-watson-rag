@@ -1,9 +1,7 @@
-import { fileURLToPath } from 'node:url';
 import type { FeatureExtractionPipeline } from '@huggingface/transformers';
+import { MODELS_DIRECTORY } from '../config/paths.js';
 import type { EmbeddingProvider } from './embedding-provider.js';
 import type { LocalEmbeddingModel } from './models.js';
-
-const CACHE_DIRECTORY = fileURLToPath(new URL('../../../../data/models', import.meta.url));
 
 /** Runs the model in this process. The files are downloaded on first use. */
 export class LocalEmbeddingProvider implements EmbeddingProvider {
@@ -36,7 +34,7 @@ export class LocalEmbeddingProvider implements EmbeddingProvider {
     return pipeline('feature-extraction', this.model.repository, {
       revision: this.model.revision,
       dtype: 'fp32',
-      cache_dir: CACHE_DIRECTORY,
+      cache_dir: MODELS_DIRECTORY,
     });
   }
 }
