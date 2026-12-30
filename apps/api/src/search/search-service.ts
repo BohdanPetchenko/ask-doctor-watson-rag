@@ -1,7 +1,9 @@
 import type { Knex } from 'knex';
 import 'pgvector/knex';
 import type { EmbeddingProvider } from '../embeddings/embedding-provider.js';
+import { toPassage } from '../embeddings/passage.js';
 import { fuseRankings } from './fuse-rankings.js';
+import type { Reranker } from './reranker.js';
 import type { SearchMethod } from './search-method.js';
 
 export interface SearchResult {
@@ -15,17 +17,25 @@ export interface SearchResult {
 /** How many candidates each method contributes to the hybrid ranking. */
 const CANDIDATES = 50;
 
+/** How many candidates each method hands to the reranker, which bills for every token it reads. */
+export const RERANK_CANDIDATES = 30;
+
 /** Finds the passages that best match a question. Shared by the chat and the evals. */
 export class SearchService {
   constructor(
     private readonly knex: Knex,
     private readonly embeddings: EmbeddingProvider,
     private readonly method: SearchMethod,
+    private readonly reranker?: Reranker,
   ) {}
 
   /** Best match first. */
   async search(question: string, limit: number): Promise<SearchResult[]> {
-    const ids = (await this.rank(question)).slice(0, limit);
+    return this.load((await this.rank(question)).slice(0, limit));
+  }
+
+  /** Results in the order of the ids. */
+  private async load(ids: number[]): Promise<SearchResult[]> {
     const rows = await this.knex('chunks as c')
       .join('sections as s', 's.id', 'c.section_id')
       .join('works as w', 'w.id', 's.work_id')
@@ -44,7 +54,22 @@ export class SearchService {
         return fuseRankings(
           await Promise.all([this.rankByVector(question), this.rankByKeywords(question)]),
         );
+      case 'rerank':
+        return this.rankWithReranker(question);
     }
+  }
+
+  private async rankWithReranker(question: string): Promise<number[]> {
+    if (!this.reranker) throw new Error('Search method "rerank" needs a reranker');
+    const rankings = await Promise.all([
+      this.rankByVector(question),
+      this.rankByKeywords(question),
+    ]);
+    const candidates = await this.load([
+      ...new Set(rankings.flatMap((ids) => ids.slice(0, RERANK_CANDIDATES))),
+    ]);
+    const order = await this.reranker.rank(question, candidates.map(toPassage));
+    return order.flatMap((index) => candidates[index]?.chunkId ?? []);
   }
 
   private async rankByVector(question: string): Promise<number[]> {

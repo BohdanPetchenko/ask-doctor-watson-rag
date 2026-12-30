@@ -31,7 +31,7 @@ Open <http://localhost:5173>. The page shows the status of the API, the database
 | `npm run corpus:samples -- [id ...]`          | Print chunks with their metadata; random ones by default           |
 | `npm run embed`                               | Compute missing embeddings; run it after every ingest              |
 | `npm run search -- "question"`                | Print the five closest passages                                    |
-| `npm run eval:retrieval -- [--method hybrid]` | Measure search quality and compare with the previous run           |
+| `npm run eval:retrieval -- [--method rerank]` | Measure search quality and compare with the previous run           |
 | `npm test`                                    | Unit tests (run `npm install` first)                               |
 | `npm run lint` / `npm run typecheck`          | Static checks (run `npm install` first)                            |
 
@@ -49,16 +49,26 @@ Otherwise the wording is unchanged.
 
 ## Search quality
 
-Share of the 34 answerable questions with a supporting passage in the top 5 (`hit@5`), using
-`bge-small-en-v1.5` and a draft question set:
+Share of the 34 answerable questions with a supporting passage in the top 5 (`hit@5`), measured on
+2026-12-30:
 
-| Method               | hit@5 | MRR   |
-| -------------------- | ----- | ----- |
-| Vectors only         | 38%   | 0.282 |
-| Keywords only (BM25) | 59%   | 0.423 |
-| Hybrid               | 56%   | 0.341 |
+| Embedding model             | Vectors only: hit@5 / MRR | Hybrid with BM25: hit@5 / MRR |
+| --------------------------- | ------------------------- | ----------------------------- |
+| `bge-small-en-v1.5` (local) | 29% / 0.198               | 41% / 0.243                   |
+| `voyage-4-large`            | 68% / 0.511               | 65% / 0.427                   |
+| `voyage-context-4`          | **79% / 0.608**           | 71% / 0.508                   |
 
-With 34 questions, one question is 3 points, so keywords and hybrid are practically equal.
+BM25 without embeddings: 47% / 0.307.
+
+**Best: 88% / 0.723 (30 of 34)** with `SEARCH_METHOD=rerank`. It takes the top 30 passages from
+`voyage-context-4` and the top 30 from BM25, and `rerank-3` orders them by reading each one together
+with the question. One question is 3 points, so small differences mean little.
+
+The defaults are local and free. For the best variant, set `EMBEDDING_MODEL=voyage-context-4`,
+`SEARCH_METHOD=rerank` and `VOYAGE_API_KEY` in `.env`, then run `npm run embed`. At list price the
+corpus costs $0.11 (0.9 million tokens) and a question about $0.0007 (13 thousand tokens), both within
+the free allowance of a new account. Voyage needs a payment method on file, otherwise its rate limits
+are too low for the contextual model.
 
 ## Notes
 

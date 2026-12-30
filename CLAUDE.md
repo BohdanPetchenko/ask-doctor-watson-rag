@@ -59,16 +59,25 @@ specification (in Russian): read it before starting a stage.
 
 ## Search and evals
 
+- Voyage models need `VOYAGE_API_KEY`. `npm run embed` prints a cost estimate first and the billed
+  tokens after. Switch for one command: `EMBEDDING_MODEL=voyage-4-large npm run embed`. Try one story
+  first with `-- --work "<title>"`. Unit tests replace `fetch`.
+- `voyage-context-4` embeds a section at a time, so a section's vectors are stored all at once.
 - `embeddings/models.ts` is the registry of models. A new model needs an entry there and a migration
   for its own table. `SearchService` is shared by the chat and the evals; do not fork it.
 - `evals/questions.json` is the reference set, reviewed by the user. Do not change questions or
   quotes to improve a score; tell the user when one looks wrong. Any edit makes runs incomparable.
 - Each item in `evidence` is one fact; `anyOf` lists verbatim quotes that state it, and any of them
   counts. A quote must fit in one chunk. The eval checks this before searching.
-- `SEARCH_METHOD` is hybrid (BM25 over `chunk_terms` plus vectors, merged with RRF), keyword or
+- `SEARCH_METHOD` is hybrid (BM25 over `chunk_terms` plus vectors, merged with RRF), keyword, rerank or
   vector. Compare with `npm run eval:retrieval -- --method <name>`.
 - Tried on 2026-12-30 without a clear gain: 60-word windows, mean pooling, centred vectors, removing
   names from the query, and reranking with ms-marco-MiniLM-L-6-v2 and bge-reranker-base.
+- `rerank` takes 30 candidates from vectors and 30 from BM25 and orders them with `RERANK_MODEL`. It is
+  a paid call, about 13k tokens per question.
+- Best so far: `voyage-context-4` with `rerank`, hit@5 30/34; vectors alone give 27/34. RRF fusion with
+  BM25 helps bge but lowers both Voyage models. The references were tightened on 2026-12-30, so
+  earlier runs do not compare.
 - `evals/runs/` is history and is committed.
 
 ## RAG constraints

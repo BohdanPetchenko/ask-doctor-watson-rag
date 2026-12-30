@@ -4,6 +4,12 @@ import { SEARCH_METHODS } from '../search/search-method.js';
 
 const port = z.coerce.number().int().min(1).max(65535);
 
+// Compose passes an empty string when a key is not set.
+const optionalKey = z
+  .string()
+  .optional()
+  .transform((value) => value || undefined);
+
 const envSchema = z.object({
   PORT: port.default(3000),
   POSTGRES_HOST: z.string().min(1).default('localhost'),
@@ -13,11 +19,10 @@ const envSchema = z.object({
   POSTGRES_DB: z.string().min(1),
   EMBEDDING_MODEL: z.enum(EMBEDDING_MODEL_NAMES).default('bge-small-en-v1.5'),
   SEARCH_METHOD: z.enum(SEARCH_METHODS).default('hybrid'),
-  // Compose passes an empty string when the key is not set.
-  ANTHROPIC_API_KEY: z
-    .string()
-    .optional()
-    .transform((value) => value || undefined),
+  RERANK_MODEL: z.string().min(1).default('rerank-3'),
+  /** Needed only for Voyage embedding models and for reranking. */
+  VOYAGE_API_KEY: optionalKey,
+  ANTHROPIC_API_KEY: optionalKey,
 });
 
 export type Env = z.infer<typeof envSchema>;

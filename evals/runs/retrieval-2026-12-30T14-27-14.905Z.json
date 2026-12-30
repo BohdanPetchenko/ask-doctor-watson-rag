@@ -1,0 +1,281 @@
+{
+  "startedAt": "2026-12-30T14:27:14.905Z",
+  "gitCommit": "2a9c5fdf3c62-dirty",
+  "datasetHash": "9b74e2c06a79",
+  "embeddingModel": "bge-small-en-v1.5",
+  "chunking": {
+    "maxWords": 220,
+    "minWords": 50,
+    "overlapWords": 40
+  },
+  "search": {
+    "method": "vector",
+    "depth": 10
+  },
+  "metrics": {
+    "questions": 34,
+    "hitAt5": 0.29411764705882354,
+    "mrr": 0.19795751633986927,
+    "factRecallAt5": 0.2033898305084746
+  },
+  "metricsByCategory": {
+    "fact": {
+      "questions": 20,
+      "hitAt5": 0.25,
+      "mrr": 0.17930555555555555,
+      "factRecallAt5": 0.2692307692307692
+    },
+    "multi": {
+      "questions": 8,
+      "hitAt5": 0.25,
+      "mrr": 0.06666666666666667,
+      "factRecallAt5": 0.07407407407407407
+    },
+    "follow-up": {
+      "questions": 6,
+      "hitAt5": 0.5,
+      "mrr": 0.4351851851851852,
+      "factRecallAt5": 0.5
+    }
+  },
+  "outcomes": [
+    {
+      "id": "watson-battle",
+      "category": "fact",
+      "rank": 4,
+      "factsFound": 2,
+      "factsTotal": 2
+    },
+    {
+      "id": "holmes-tobacco",
+      "category": "fact",
+      "rank": null,
+      "factsFound": 0,
+      "factsTotal": 1
+    },
+    {
+      "id": "silver-blaze-dog",
+      "category": "fact",
+      "rank": 1,
+      "factsFound": 2,
+      "factsTotal": 2
+    },
+    {
+      "id": "diogenes-club",
+      "category": "fact",
+      "rank": null,
+      "factsFound": 0,
+      "factsTotal": 1
+    },
+    {
+      "id": "speckled-band-snake",
+      "category": "fact",
+      "rank": 10,
+      "factsFound": 0,
+      "factsTotal": 1
+    },
+    {
+      "id": "blue-carbuncle-place",
+      "category": "fact",
+      "rank": 8,
+      "factsFound": 0,
+      "factsTotal": 1
+    },
+    {
+      "id": "red-headed-work",
+      "category": "fact",
+      "rank": 9,
+      "factsFound": 0,
+      "factsTotal": 1
+    },
+    {
+      "id": "adler-photograph",
+      "category": "fact",
+      "rank": null,
+      "factsFound": 0,
+      "factsTotal": 1
+    },
+    {
+      "id": "six-napoleons-pearl",
+      "category": "fact",
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1
+    },
+    {
+      "id": "hound-glow",
+      "category": "fact",
+      "rank": null,
+      "factsFound": 0,
+      "factsTotal": 2
+    },
+    {
+      "id": "cocaine-solution",
+      "category": "fact",
+      "rank": null,
+      "factsFound": 0,
+      "factsTotal": 1
+    },
+    {
+      "id": "solar-system",
+      "category": "fact",
+      "rank": null,
+      "factsFound": 0,
+      "factsTotal": 1
+    },
+    {
+      "id": "rache-meaning",
+      "category": "fact",
+      "rank": null,
+      "factsFound": 0,
+      "factsTotal": 1
+    },
+    {
+      "id": "lions-mane-creature",
+      "category": "fact",
+      "rank": null,
+      "factsFound": 0,
+      "factsTotal": 2
+    },
+    {
+      "id": "retirement",
+      "category": "fact",
+      "rank": 2,
+      "factsFound": 1,
+      "factsTotal": 1
+    },
+    {
+      "id": "stradivarius-price",
+      "category": "fact",
+      "rank": null,
+      "factsFound": 0,
+      "factsTotal": 2
+    },
+    {
+      "id": "baker-street-steps",
+      "category": "fact",
+      "rank": null,
+      "factsFound": 0,
+      "factsTotal": 1
+    },
+    {
+      "id": "toby",
+      "category": "fact",
+      "rank": null,
+      "factsFound": 0,
+      "factsTotal": 2
+    },
+    {
+      "id": "french-artist",
+      "category": "fact",
+      "rank": 2,
+      "factsFound": 1,
+      "factsTotal": 1
+    },
+    {
+      "id": "bullet-initials",
+      "category": "fact",
+      "rank": null,
+      "factsFound": 0,
+      "factsTotal": 1
+    },
+    {
+      "id": "reichenbach-survival",
+      "category": "multi",
+      "rank": null,
+      "factsFound": 0,
+      "factsTotal": 6
+    },
+    {
+      "id": "mycroft-role",
+      "category": "multi",
+      "rank": 3,
+      "factsFound": 1,
+      "factsTotal": 4
+    },
+    {
+      "id": "moriarty-background",
+      "category": "multi",
+      "rank": null,
+      "factsFound": 0,
+      "factsTotal": 3
+    },
+    {
+      "id": "jefferson-hope",
+      "category": "multi",
+      "rank": null,
+      "factsFound": 0,
+      "factsTotal": 2
+    },
+    {
+      "id": "stapleton-deception",
+      "category": "multi",
+      "rank": null,
+      "factsFound": 0,
+      "factsTotal": 2
+    },
+    {
+      "id": "mcmurdo-identity",
+      "category": "multi",
+      "rank": null,
+      "factsFound": 0,
+      "factsTotal": 2
+    },
+    {
+      "id": "watson-marriage",
+      "category": "multi",
+      "rank": null,
+      "factsFound": 0,
+      "factsTotal": 4
+    },
+    {
+      "id": "empty-house-trap",
+      "category": "multi",
+      "rank": 5,
+      "factsFound": 1,
+      "factsTotal": 4
+    },
+    {
+      "id": "moran-victim",
+      "category": "follow-up",
+      "rank": 9,
+      "factsFound": 0,
+      "factsTotal": 1
+    },
+    {
+      "id": "boone-identity",
+      "category": "follow-up",
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1
+    },
+    {
+      "id": "dancing-men-author",
+      "category": "follow-up",
+      "rank": 6,
+      "factsFound": 0,
+      "factsTotal": 1
+    },
+    {
+      "id": "pips-ship",
+      "category": "follow-up",
+      "rank": 3,
+      "factsFound": 1,
+      "factsTotal": 1
+    },
+    {
+      "id": "smith-disease",
+      "category": "follow-up",
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1
+    },
+    {
+      "id": "presbury-serum",
+      "category": "follow-up",
+      "rank": null,
+      "factsFound": 0,
+      "factsTotal": 1
+    }
+  ]
+}

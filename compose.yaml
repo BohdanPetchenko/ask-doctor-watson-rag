@@ -15,7 +15,9 @@ x-api: &api
     POSTGRES_DB: ${POSTGRES_DB:-watson}
     EMBEDDING_MODEL: ${EMBEDDING_MODEL:-bge-small-en-v1.5}
     SEARCH_METHOD: ${SEARCH_METHOD:-hybrid}
+    RERANK_MODEL: ${RERANK_MODEL:-rerank-3}
     GIT_COMMIT: ${GIT_COMMIT:-}
+    VOYAGE_API_KEY: ${VOYAGE_API_KEY:-}
     ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
   volumes:
     - ./apps/api/src:/app/apps/api/src

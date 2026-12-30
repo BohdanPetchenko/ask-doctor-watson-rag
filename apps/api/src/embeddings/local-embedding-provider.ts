@@ -1,15 +1,16 @@
 import { fileURLToPath } from 'node:url';
 import type { FeatureExtractionPipeline } from '@huggingface/transformers';
 import type { EmbeddingProvider } from './embedding-provider.js';
-import type { EmbeddingModel } from './models.js';
+import type { LocalEmbeddingModel } from './models.js';
 
 const CACHE_DIRECTORY = fileURLToPath(new URL('../../../../data/models', import.meta.url));
 
 /** Runs the model in this process. The files are downloaded on first use. */
 export class LocalEmbeddingProvider implements EmbeddingProvider {
+  readonly tokensUsed = 0;
   private extractor?: Promise<FeatureExtractionPipeline>;
 
-  constructor(readonly model: EmbeddingModel) {}
+  constructor(readonly model: LocalEmbeddingModel) {}
 
   async embedQuery(text: string): Promise<number[]> {
     const [vector] = await this.embed([this.model.queryPrefix + text]);

@@ -1,18 +1,27 @@
 import type { Env } from '../config/env.js';
 import { LocalEmbeddingProvider } from './local-embedding-provider.js';
 import { EMBEDDING_MODELS, type EmbeddingModel } from './models.js';
+import { VoyageEmbeddingProvider } from './voyage-embedding-provider.js';
 
 export interface EmbeddingProvider {
   readonly model: EmbeddingModel;
+  /** Tokens billed by a paid API so far, 0 for local models. */
+  readonly tokensUsed: number;
   /** Questions and passages are separate because retrieval models encode them differently. */
   embedQuery(text: string): Promise<number[]>;
+  /** A contextual model expects all passages of one section, in reading order. */
   embedPassages(texts: string[]): Promise<number[][]>;
 }
 
 export function createEmbeddingProvider(env: Env): EmbeddingProvider {
-  const model = EMBEDDING_MODELS[env.EMBEDDING_MODEL];
+  const model: EmbeddingModel = EMBEDDING_MODELS[env.EMBEDDING_MODEL];
   switch (model.provider) {
     case 'local':
       return new LocalEmbeddingProvider(model);
+    case 'voyage':
+      if (!env.VOYAGE_API_KEY) {
+        throw new Error(`EMBEDDING_MODEL=${env.EMBEDDING_MODEL} needs VOYAGE_API_KEY in .env`);
+      }
+      return new VoyageEmbeddingProvider(model, env.VOYAGE_API_KEY);
   }
 }
