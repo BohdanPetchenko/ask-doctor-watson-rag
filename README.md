@@ -226,3 +226,8 @@ Otherwise the wording is unchanged.
 ## Video
 
 [docs/video-script.md](docs/video-script.md) is the script of a three-minute demo.
+
+## License
+
+[MIT](LICENSE) for the code of this project. The skills in `.claude/skills` belong to their authors and keep
+their own licenses. The stories are not included, see [Texts](#texts).
