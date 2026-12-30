@@ -142,7 +142,8 @@ specification (in Russian): read it before starting a stage.
 - `evals/judge-prompt.ts` and `JUDGE_MODEL` are frozen: any change makes runs incomparable and needs a new
   baseline. `correct` means that everything asked is answered; extra details of the reference are
   optional.
-- Best run of 2026-12-30: 39 of 45 correct, 37 without unsupported claims (37 and 37 before neighbours).
+- Current version, 2026-12-30: 37 of 45 correct, 37 without unsupported claims. An earlier run gave 39, so
+  a difference of two questions is within the noise. The goal is 36. Update README when a new run is saved.
 - Low `factsInPassages` points at search, otherwise look at the answer prompt.
 - Known weakness of the answers: Haiku mixes up people and places when it retells a passage, for example
   Stangerson's death told as Drebber's.
