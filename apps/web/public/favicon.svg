@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <clipPath id="tile"><rect width="64" height="64" rx="14" /></clipPath>
+  <g clip-path="url(#tile)">
+    <rect width="64" height="64" fill="#f6cc6b" />
+    <!-- The head from src/room/watson.tsx with fewer details and larger eyes. -->
+    <g transform="translate(-15 -10.7) scale(0.235)">
+      <path d="M130 160C124 104 154 74 200 74C246 74 276 104 270 160C274 214 264 264 236 291C216 309 184 309 164 291C136 264 126 214 130 160Z" fill="#edbe98" />
+      <path d="M130 158C126 192 130 224 146 246C150 220 147 192 149 158ZM270 158C274 192 270 224 254 246C250 220 253 192 251 158Z" fill="#7a4526" />
+      <path d="M124 190C108 112 144 58 206 58C262 58 292 112 276 190C270 176 266 150 254 130C226 136 188 126 170 106C162 128 140 146 136 162C133 172 130 180 124 190Z" fill="#7a4526" />
+      <g fill="#26343a"><circle cx="172" cy="196" r="13" /><circle cx="228" cy="196" r="13" /></g>
+      <path transform="translate(-40 -50) scale(1.2)" d="M200 247C190 236 170 238 158 250C149 259 137 258 130 248C129 270 150 282 174 274C186 270 195 263 200 258C205 263 214 270 226 274C250 282 271 270 270 248C263 258 251 259 242 250C230 238 210 236 200 247Z" fill="#7a4526" />
+    </g>
+  </g>
+</svg>
