@@ -44,6 +44,40 @@ it('asks for JSON of the given shape and counts the cost', async () => {
   });
 });
 
+/** A streamed reply as the API sends it. */
+function streamed(parts: string[], stop_reason: string): Response {
+  const events = [
+    { type: 'message_start', message: { ...message(''), content: [], stop_reason: null } },
+    { type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } },
+    ...parts.map((text) => ({
+      type: 'content_block_delta',
+      index: 0,
+      delta: { type: 'text_delta', text },
+    })),
+    { type: 'content_block_stop', index: 0 },
+    { type: 'message_delta', delta: { stop_reason }, usage: { output_tokens: 100 } },
+    { type: 'message_stop' },
+  ];
+  const body = events.map((e) => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join('');
+  return new Response(body, { headers: { 'content-type': 'text/event-stream' } });
+}
+
+it('streams the reply and still drops one that was filtered halfway', async () => {
+  const fetchMock = vi.fn<typeof fetch>();
+  vi.stubGlobal('fetch', fetchMock);
+  const client = new ClaudeClient(loadEnv({ ...required, ANTHROPIC_API_KEY: 'key' }));
+  const onText = vi.fn();
+
+  fetchMock.mockResolvedValueOnce(streamed(['{"ok"', ':true}'], 'end_turn'));
+  const { reply, usage } = await client.ask(request, { onText });
+  expect(onText.mock.calls).toEqual([['{"ok"'], ['{"ok":true}']]);
+  expect(reply).toEqual({ ok: true });
+  expect(usage).toMatchObject({ inputTokens: 1000, outputTokens: 100 });
+
+  fetchMock.mockResolvedValueOnce(streamed(['{"ok":tr'], 'refusal'));
+  expect((await client.ask(request, { onText })).reply).toBeNull();
+});
+
 it('drops a filtered reply and rejects an unfinished or malformed one', () => {
   expect(parseReply(message('{"ok":tr', 'refusal'), schema)).toBeNull();
   expect(() => parseReply(message('{"ok":tr', 'max_tokens'), schema)).toThrow('max_tokens');

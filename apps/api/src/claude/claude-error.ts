@@ -1,7 +1,8 @@
 import Anthropic from '@anthropic-ai/sdk';
+import { UserFacingError } from '../user-facing-error.js';
 
-/** A failed Claude request, with a message that can be shown as it is. */
-export class ClaudeError extends Error {}
+/** A failed Claude request. */
+export class ClaudeError extends UserFacingError {}
 
 /** Errors that do not come from the Claude API are returned unchanged. */
 export function toClaudeError(error: unknown): unknown {

@@ -15,6 +15,8 @@ export interface AnswerRun {
   chunking: unknown;
   search: unknown;
   answers: PromptedModel;
+  /** Missing in runs of 2026-12-30, which used the rewritten questions of the reference set. */
+  rewrite?: PromptedModel;
   judge: PromptedModel;
   metrics: AnswerMetrics;
   metricsByCategory: Record<string, AnswerMetrics>;
@@ -45,6 +47,7 @@ export function compareAnswerRuns(previous: AnswerRun, current: AnswerRun): stri
       'chunking',
       'search',
       'answers',
+      'rewrite',
       'judge',
     ]),
     ...describeMetrics(previous.metrics, current.metrics, [

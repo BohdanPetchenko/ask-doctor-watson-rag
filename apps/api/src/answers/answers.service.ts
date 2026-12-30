@@ -5,10 +5,12 @@ import { ENV } from '../config/config.module.js';
 import type { Env } from '../config/env.js';
 import type { SearchResult } from '../search/chunks.repository.js';
 import { SearchService } from '../search/search.service.js';
+import { readPartialAnswer } from './partial-answer.js';
 import { FILTERED_ANSWER, SYSTEM_PROMPT, toUserMessage } from './prompt.js';
 
 const MAX_TOKENS = 4_000;
 
+// The answer comes first, so that it can be shown while the quotes are still being written.
 const replySchema = z.object({
   answer: z.string(),
   quotes: z.array(z.object({ passage: z.int(), text: z.string() })),
@@ -32,6 +34,12 @@ export interface Answer {
   usage: ClaudeUsage;
 }
 
+export interface AskOptions {
+  /** Called with the answer so far. Its quotes are not checked yet. */
+  onText?: (text: string) => void;
+  signal?: AbortSignal;
+}
+
 @Injectable()
 export class AnswersService {
   constructor(
@@ -41,20 +49,25 @@ export class AnswersService {
   ) {}
 
   /** The question must make sense on its own, without earlier messages. */
-  async ask(question: string): Promise<Answer> {
+  async ask(question: string, { onText, signal }: AskOptions = {}): Promise<Answer> {
     const passages = await this.search.searchWithContext(
       question,
       this.env.ANSWER_PASSAGES,
       this.env.ANSWER_NEIGHBOURS,
     );
-    const { reply, usage } = await this.claude.ask({
-      model: this.env.ANSWER_MODEL,
-      effort: this.env.ANSWER_EFFORT,
-      maxTokens: MAX_TOKENS,
-      system: SYSTEM_PROMPT,
-      prompt: toUserMessage(question, passages),
-      schema: replySchema,
-    });
+    // Search cannot be stopped halfway, but nothing more is paid for after it.
+    signal?.throwIfAborted();
+    const { reply, usage } = await this.claude.ask(
+      {
+        model: this.env.ANSWER_MODEL,
+        effort: this.env.ANSWER_EFFORT,
+        maxTokens: MAX_TOKENS,
+        system: SYSTEM_PROMPT,
+        prompt: toUserMessage(question, passages),
+        schema: replySchema,
+      },
+      { onText: onText && ((json) => onText(readPartialAnswer(json))), signal },
+    );
     if (!reply) {
       return { text: FILTERED_ANSWER, citations: [], rejectedCitations: 0, passages, usage };
     }

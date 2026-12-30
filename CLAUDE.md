@@ -45,7 +45,7 @@ specification (in Russian): read it before starting a stage.
 - Compose mounts only the `src` folders. Changes to dependencies or config files need a rebuild
   (`npm run dev`).
 - The API has three layers inside feature modules (`health`, `corpus`, `embeddings`, `search`,
-  `answers`, `evals`, and the API clients in `voyage` and `claude`): `*.controller.ts` and `*.cli.ts` handle input and output, `*.service.ts` hold the
+  `answers`, `chat`, `evals`, and the API clients in `voyage` and `claude`): `*.controller.ts` and `*.cli.ts` handle input and output, `*.service.ts` hold the
   logic, `*.repository.ts` (database, files) and `*.client.ts` (Voyage, Claude) reach the outside. Calls
   go down only. ESLint rejects Knex outside repositories and repositories in controllers or commands.
 - Pure functions (`chunk.ts`, `fuse-rankings.ts`, `retrieval-metrics.ts`) stay plain, without DI.
@@ -105,6 +105,19 @@ specification (in Russian): read it before starting a stage.
   merged (`search/merge-passages.ts`). All facts then reach Claude for 28 of 34 questions, against 24
   without neighbours and 26 with 20 chunks. A passage is still an exact slice of its section.
 - Prices in `claude/pricing.ts` are copied from the pricing page. Update them with the model.
+
+## Chat
+
+- `POST /api/chat` streams `ChatEvent`s (`chat/chat.service.ts`, mirrored in `apps/web/src/chat/chat-api.ts`)
+  as server-sent events. All of an event is in `data`. Once the stream has started, errors are events too.
+- `answer` must stay the first field of the reply schema: `readPartialAnswer` shows it while the quotes
+  are still being written.
+- History lives in the browser. `QuestionRewriterService` turns a follow-up into a standalone question, and
+  only that goes to search and to Claude. The evals use the same service; `standalone` in the reference
+  set is for the judge and `eval:retrieval`.
+- Throw `UserFacingError` when the message helps the user. Any other error is logged and hidden.
+- `rewrite-prompt.ts`: a person with two names keeps both ("Hugh Boone" is not searched for as
+  "Neville St. Clair" alone). Checked on 2026-12-30 with the 6 follow-ups and 11 other examples.
 
 ## Judge
 

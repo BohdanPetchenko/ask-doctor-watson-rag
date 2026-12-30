@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { UserFacingError } from '../user-facing-error.js';
 import { toBatches } from './batches.js';
 import { EMBEDDING_PROVIDER, type EmbeddingProvider } from './embedding-provider.js';
 import { type ChunkToEmbed, EmbeddingsRepository } from './embeddings.repository.js';
@@ -54,9 +55,9 @@ export class EmbeddingsService {
   /** Search over a partly embedded corpus would silently miss passages. */
   async assertFullyEmbedded(): Promise<void> {
     const { chunks, vectors } = await this.repository.count(this.model.table);
-    if (chunks === 0) throw new Error('The corpus is empty. Run: npm run ingest');
+    if (chunks === 0) throw new UserFacingError('The corpus is empty. Run: npm run ingest');
     if (chunks !== vectors) {
-      throw new Error(`${vectors} of ${chunks} chunks have vectors. Run: npm run embed`);
+      throw new UserFacingError(`${vectors} of ${chunks} chunks have vectors. Run: npm run embed`);
     }
   }
 }

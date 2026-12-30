@@ -2,6 +2,8 @@ import { createHash } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { AnswersService } from '../answers/answers.service.js';
 import { SYSTEM_PROMPT } from '../answers/prompt.js';
+import { QuestionRewriterService } from '../chat/question-rewriter.service.js';
+import { REWRITE_PROMPT } from '../chat/rewrite-prompt.js';
 import type { ClaudeUsage } from '../claude/claude.client.js';
 import { costInDollars } from '../claude/pricing.js';
 import { ENV } from '../config/config.module.js';
@@ -39,6 +41,7 @@ export class AnswerEvalService {
     private readonly corpus: CorpusService,
     private readonly embeddings: EmbeddingsService,
     private readonly search: SearchService,
+    private readonly rewriter: QuestionRewriterService,
     private readonly answers: AnswersService,
     private readonly judge: JudgeService,
     private readonly runs: RunsRepository,
@@ -85,13 +88,17 @@ export class AnswerEvalService {
   }
 
   private async grade(question: EvalQuestion): Promise<Graded> {
-    const answer = await this.answers.ask(question.standalone ?? question.question);
+    // The same path as in the chat. The judge still sees the reference wording.
+    const history = question.history ?? [];
+    const asked = await this.rewriter.rewrite(history, question.question);
+    const answer = await this.answers.ask(asked.question);
     const { verdict, usage } = await this.judge.judge(question, answer.passages, answer.text);
     const ranks = findFactRanks(question.evidence, answer.passages);
     return {
       outcome: {
         id: question.id,
         category: question.category,
+        ...(asked.usage && { rewritten: asked.question }),
         answer: answer.text,
         ...verdict,
         quotes: answer.citations.map((citation) => citation.quote),
@@ -99,7 +106,7 @@ export class AnswerEvalService {
         factsInPassages: ranks.filter(Number.isFinite).length,
         factsTotal: ranks.length,
       },
-      answerUsage: answer.usage,
+      answerUsage: asked.usage ? addUsage(asked.usage, answer.usage) : answer.usage,
       judgeUsage: usage,
     };
   }
@@ -127,6 +134,11 @@ export class AnswerEvalService {
         model: this.env.ANSWER_MODEL,
         effort: this.env.ANSWER_EFFORT,
         promptHash: shortHash(SYSTEM_PROMPT),
+      },
+      rewrite: {
+        model: this.env.REWRITE_MODEL,
+        effort: this.env.REWRITE_EFFORT,
+        promptHash: shortHash(REWRITE_PROMPT),
       },
       judge: {
         model: this.env.JUDGE_MODEL,
@@ -172,6 +184,14 @@ async function forEachConcurrently<T>(
     for (const item of queue) await task(item);
   };
   await Promise.all(Array.from({ length: limit }, work));
+}
+
+function addUsage(a: ClaudeUsage, b: ClaudeUsage): ClaudeUsage {
+  return {
+    inputTokens: a.inputTokens + b.inputTokens,
+    outputTokens: a.outputTokens + b.outputTokens,
+    cost: addCosts(a.cost, b.cost),
+  };
 }
 
 function countTokens(usages: ClaudeUsage[]): TokenCount {

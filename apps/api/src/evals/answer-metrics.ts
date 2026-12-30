@@ -3,6 +3,8 @@ import type { Verdict } from './judge.service.js';
 export interface AnswerOutcome extends Verdict {
   id: string;
   category: string;
+  /** What search and Claude received instead of a follow-up question. */
+  rewritten?: string;
   answer: string;
   /** Quotes shown to the user. All of them are verbatim. */
   quotes: string[];

@@ -58,6 +58,7 @@ function print(outcome: AnswerOutcome): void {
   const { id, category, correctness, factsInPassages, factsTotal } = outcome;
   const facts = factsTotal ? `, search found ${factsInPassages} of ${factsTotal} facts` : '';
   console.log(`\n[${id}] ${category}: ${correctness}${facts}`);
+  if (outcome.rewritten) console.log(`  asked as: ${outcome.rewritten}`);
   console.log(`  ${outcome.answer.replaceAll('\n', '\n  ')}`);
   for (const text of outcome.missing) console.log(`  missing: ${text}`);
   for (const text of outcome.unsupported) console.log(`  unsupported: ${text}`);

@@ -21,7 +21,7 @@ function ask(answer: string | null, ...quotes: [passage: number, text: string][]
     { searchWithContext: search } as unknown as SearchService,
     claude as unknown as ClaudeClient,
   );
-  return { search, claude, answer: service.ask('Why?') };
+  return { service, search, claude, answer: service.ask('Why?') };
 }
 const toQuote = ([passage, text]: [number, string]) => ({ passage, text });
 
@@ -58,4 +58,14 @@ it('hides quotes that are not in the passage they name', async () => {
 it('replaces a filtered answer and rejects an empty one', async () => {
   expect(await ask(null).answer).toMatchObject({ text: FILTERED_ANSWER, citations: [] });
   await expect(ask(' ').answer).rejects.toThrow('empty answer');
+});
+
+it('shows only the answer while the reply is being written', async () => {
+  const { service, claude } = ask('He fled.');
+  const onText = vi.fn();
+  await service.ask('Why?', { onText });
+  const options = claude.ask.mock.lastCall?.[1] as { onText: (json: string) => void };
+  options.onText('{"answer":"He fl');
+  options.onText('{"answer":"He fled.","quotes":[{"passage":1,"text":"He');
+  expect(onText.mock.calls).toEqual([['He fl'], ['He fled.']]);
 });

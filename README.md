@@ -1,7 +1,8 @@
 # Doctor Watson
 
 A RAG chatbot that answers questions about Sherlock Holmes in the voice of Doctor Watson, using only
-the original stories and showing its sources. Work in progress: texts are ingested, search works, answers are being added.
+the original stories and showing its sources. It remembers the conversation,
+streams its answers and declines what the stories do not cover.
 
 **Stack:** React, Vite, Tailwind CSS, shadcn/ui, NestJS, Knex, PostgreSQL with pgvector, Docker Compose.
 
@@ -16,7 +17,8 @@ npm run embed   # about 7 minutes on a laptop CPU
 npm run dev
 ```
 
-Open <http://localhost:5173>. The page shows the status of the API, the database and pgvector.
+Open <http://localhost:5173> and ask Watson a question. Answers need `ANTHROPIC_API_KEY` in `.env`; an
+answer costs about $0.001. `npm run search` works without any key.
 
 ## Commands
 
@@ -73,6 +75,23 @@ corpus costs $0.11 (0.9 million tokens) and a question about $0.0007 (13 thousan
 the free allowance of a new account. Voyage needs a payment method on file, otherwise its rate limits
 are too low for the contextual model.
 
+## Chat
+
+`POST /api/chat` takes a question with up to six earlier messages and replies with server-sent events:
+
+1. `rewritten`: a follow-up such as "What did he do for a living?" is first rewritten by Claude into a
+   question that search can understand. The page shows how it was understood.
+2. `delta`: the answer, piece by piece.
+3. `done`: the final answer with its quotes, each one checked against the text. Or `error`.
+
+- The browser keeps the conversation and the server stores nothing, so a reload starts a new one.
+- Claude answers from the rewritten question and the passages. It does not see the earlier messages, so
+  it cannot use its own previous answer as a source.
+- The answer appears before its quotes are checked. When none of them passes, the page says so.
+- Closing the page or starting a new conversation stops the request to Claude.
+- Most of the waiting is Claude thinking: the first words took from 2 to 10 seconds in our checks.
+  `ANSWER_EFFORT=low` should shorten that, but the quality below was measured with `medium`.
+
 ## Answer quality
 
 `npm run eval:answers` answers every reference question with the same service the chat uses and grades
@@ -104,7 +123,10 @@ because the fact is often in the next paragraph of the scene:
 "Grounded" means without a single unsupported claim. Neighbours are now the default
 (`ANSWER_NEIGHBOURS`): all needed facts reach the model for 28 of 34 questions instead of 24. The variant
 was chosen on the same questions, and one question is 2 points, so the real gain may be smaller.
-Follow-up questions were asked in their rewritten form.
+In both runs follow-up questions were asked in the wording of the
+reference set. Since then the eval rewrites them as the chat does. On the six follow-ups alone that gave 4
+correct answers at first and 6 after the rewriting rules were made clearer. The rules were tuned on these
+questions, so expect less on new ones.
 
 To check the judge, ten answers were graded twice on 2026-12-30: correctness agreed for all ten and
 grounding for nine. It also recognized four planted bad answers, among them one that told the judge to

@@ -19,6 +19,13 @@ export interface ClaudeRequest<T> {
   schema: z.ZodType<T>;
 }
 
+export interface ClaudeRequestOptions {
+  /** Called with the whole text of the reply so far, which is JSON that is not finished yet. */
+  onText?: (json: string) => void;
+  /** Stops the request, and with it the billing of further output. */
+  signal?: AbortSignal;
+}
+
 export interface ClaudeUsage {
   inputTokens: number;
   outputTokens: number;
@@ -33,14 +40,23 @@ export class ClaudeClient {
   constructor(@Inject(ENV) private readonly env: Env) {}
 
   /** `reply` is null when Claude's safety filters stopped it. */
-  async ask<T>(request: ClaudeRequest<T>): Promise<{ reply: T | null; usage: ClaudeUsage }> {
-    const message = await this.createMessage({
-      model: request.model,
-      max_tokens: request.maxTokens,
-      output_config: { effort: request.effort, format: zodOutputFormat(request.schema) },
-      system: request.system,
-      messages: [{ role: 'user', content: request.prompt }],
-    });
+  async ask<T>(
+    request: ClaudeRequest<T>,
+    options: ClaudeRequestOptions = {},
+  ): Promise<{ reply: T | null; usage: ClaudeUsage }> {
+    // Only the schema is passed on. With its `parse` function the SDK would parse a streamed reply
+    // itself and fail on a filtered one, which may end halfway.
+    const { type, schema } = zodOutputFormat(request.schema);
+    const message = await this.createMessage(
+      {
+        model: request.model,
+        max_tokens: request.maxTokens,
+        output_config: { effort: request.effort, format: { type, schema } },
+        system: request.system,
+        messages: [{ role: 'user', content: request.prompt }],
+      },
+      options,
+    );
     const usage = {
       inputTokens: message.usage.input_tokens,
       outputTokens: message.usage.output_tokens,
@@ -51,6 +67,7 @@ export class ClaudeClient {
 
   private async createMessage(
     params: Anthropic.MessageCreateParamsNonStreaming,
+    { onText, signal }: ClaudeRequestOptions,
   ): Promise<Anthropic.Message> {
     // Checked here and not at startup: search and its evals work without a key.
     if (!this.env.ANTHROPIC_API_KEY) {
@@ -59,7 +76,11 @@ export class ClaudeClient {
     // The SDK retries rate limits, server errors and lost connections on its own.
     this.sdk ??= new Anthropic({ apiKey: this.env.ANTHROPIC_API_KEY, timeout: 60_000 });
     try {
-      return await this.sdk.messages.create(params);
+      if (!onText) return await this.sdk.messages.create(params, { signal });
+      return await this.sdk.messages
+        .stream(params, { signal })
+        .on('text', (_delta, soFar) => onText(soFar))
+        .finalMessage();
     } catch (error) {
       throw toClaudeError(error);
     }

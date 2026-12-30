@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AnswersModule } from '../answers/answers.module.js';
+import { ChatModule } from '../chat/chat.module.js';
 import { ClaudeModule } from '../claude/claude.module.js';
 import { CorpusModule } from '../corpus/corpus.module.js';
 import { EmbeddingsModule } from '../embeddings/embeddings.module.js';
@@ -13,7 +14,7 @@ import { RetrievalEvalService } from './retrieval-eval.service.js';
 import { RunsRepository } from './runs.repository.js';
 
 @Module({
-  imports: [AnswersModule, ClaudeModule, CorpusModule, EmbeddingsModule, SearchModule],
+  imports: [AnswersModule, ChatModule, ClaudeModule, CorpusModule, EmbeddingsModule, SearchModule],
   providers: [
     QuestionsService,
     RetrievalEvalService,

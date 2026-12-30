@@ -3,6 +3,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { z } from 'zod';
 import { ENV } from '../config/config.module.js';
 import type { Env } from '../config/env.js';
+import { UserFacingError } from '../user-facing-error.js';
 
 const API_URL = 'https://api.voyageai.com/v1';
 const TIMEOUT_MS = 60_000;
@@ -17,7 +18,9 @@ export class VoyageClient {
   async post<T>(path: string, body: unknown, schema: z.ZodType<T>): Promise<T> {
     const apiKey = this.env.VOYAGE_API_KEY;
     // Checked here and not at startup: the default local model works without a key.
-    if (!apiKey) throw new Error('Voyage models and reranking need VOYAGE_API_KEY in .env');
+    if (!apiKey) {
+      throw new UserFacingError('Voyage models and reranking need VOYAGE_API_KEY in .env');
+    }
     for (let attempt = 0; ; attempt++) {
       const response = await fetch(`${API_URL}/${path}`, {
         method: 'POST',
@@ -31,7 +34,7 @@ export class VoyageClient {
       const delay = RETRY_DELAYS_MS[attempt];
       const isTemporary = response.status === 429 || response.status >= 500;
       if (!isTemporary || delay === undefined) {
-        throw new Error(`Voyage API error ${response.status}: ${reason}`);
+        throw new UserFacingError(`Voyage API error ${response.status}: ${reason}`);
       }
       await sleep(delay);
     }

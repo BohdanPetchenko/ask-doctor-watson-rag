@@ -1,5 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import type { AnswersService } from '../src/answers/answers.service.js';
+import type { QuestionRewriterService } from '../src/chat/question-rewriter.service.js';
 import { loadEnv } from '../src/config/env.js';
 import type { CorpusService } from '../src/corpus/corpus.service.js';
 import type { EmbeddingsService } from '../src/embeddings/embeddings.service.js';
@@ -14,9 +15,18 @@ import type { SearchService } from '../src/search/search.service.js';
 const env = loadEnv({ POSTGRES_USER: 'u', POSTGRES_PASSWORD: 'p', POSTGRES_DB: 'd' });
 const passages = [{ chunkId: 1, title: 'W', collection: null, label: null, content: 'alpha' }];
 const fact = (quote: string) => ({ anyOf: [{ work: 'W', quote }] });
+const history = [{ role: 'user' as const, content: 'B is here' }];
 const questions: EvalQuestion[] = [
   { id: 'a', category: 'multi', question: 'A?', answer: 'R', evidence: [fact('alpha'), fact('z')] },
-  { id: 'b', category: 'follow-up', question: 'he?', standalone: 'B?', answer: 'R', evidence: [] },
+  {
+    id: 'b',
+    category: 'follow-up',
+    question: 'he?',
+    standalone: 'B?',
+    answer: 'R',
+    evidence: [],
+    history,
+  },
   { id: 'c', category: 'off-topic', question: 'C?', answer: 'R', evidence: [] },
 ];
 const verdicts: Record<string, Partial<Verdict>> = {
@@ -61,6 +71,14 @@ function createService({ failOn }: { failOn?: string } = {}) {
     { getChunking: () => Promise.resolve({}) } as unknown as CorpusService,
     { assertFullyEmbedded: () => Promise.resolve(), tokensUsed: 3 } as unknown as EmbeddingsService,
     { rerankTokensUsed: 4 } as unknown as SearchService,
+    {
+      rewrite: (messages: unknown[], question: string) =>
+        Promise.resolve(
+          messages.length
+            ? { question: 'Who is B?', usage: { inputTokens: 5, outputTokens: 1, cost: 0.25 } }
+            : { question, usage: null },
+        ),
+    } as unknown as QuestionRewriterService,
     { ask } as unknown as AnswersService,
     { judge } as unknown as JudgeService,
     runs,
@@ -80,9 +98,12 @@ it('grades every question in order and saves a complete run', async () => {
     grounded: 2 / 3,
     verbatimQuotes: 3 / 4,
   });
-  expect(run.cost).toEqual({ answers: 1.5, judge: 3 });
+  expect(run.cost).toEqual({ answers: 1.75, judge: 3 });
   expect(run.tokens.judge).toEqual({ input: 60, output: 6 });
-  expect(ask).toHaveBeenCalledWith('B?');
+  // A follow-up goes through the rewriter, as in the chat.
+  expect(ask).toHaveBeenCalledWith('Who is B?');
+  expect(run.outcomes[1]?.rewritten).toBe('Who is B?');
+  expect(run.outcomes[0]).not.toHaveProperty('rewritten');
   expect(fileName).toBe('f.json');
   expect(runs.save).toHaveBeenCalledWith('answers', run);
 });
@@ -92,7 +113,7 @@ it('does not save a part of the questions or a run with failed requests', async 
   expect((await partial.service.run(['c'])).run.outcomes).toHaveLength(1);
   expect(partial.runs.save).not.toHaveBeenCalled();
 
-  const failing = createService({ failOn: 'B?' });
+  const failing = createService({ failOn: 'Who is B?' });
   const { run, failures } = await failing.service.run();
   expect(run.outcomes.map(({ id }) => id)).toEqual(['a', 'c']);
   expect(failures).toMatchObject([{ id: 'b' }]);
