@@ -11,9 +11,13 @@
     "db:rollback": "tsx src/database/cli.ts rollback",
     "db:make-migration": "tsx src/database/cli.ts make",
     "ingest": "tsx src/corpus/ingest.cli.ts",
-    "corpus:samples": "tsx src/corpus/samples.cli.ts"
+    "corpus:samples": "tsx src/corpus/samples.cli.ts",
+    "embed": "tsx src/embeddings/embed.cli.ts",
+    "search": "tsx src/search/search.cli.ts",
+    "eval:retrieval": "tsx src/evals/retrieval.cli.ts"
   },
   "dependencies": {
+    "@huggingface/transformers": "^4.4.0",
     "@nestjs/common": "^12.8.0",
     "@nestjs/core": "^12.8.0",
     "@nestjs/platform-express": "^12.8.0",

@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { EMBEDDING_MODEL_NAMES } from '../embeddings/models.js';
+import { SEARCH_METHODS } from '../search/search-method.js';
 
 const port = z.coerce.number().int().min(1).max(65535);
 
@@ -9,6 +11,8 @@ const envSchema = z.object({
   POSTGRES_USER: z.string().min(1),
   POSTGRES_PASSWORD: z.string().min(1),
   POSTGRES_DB: z.string().min(1),
+  EMBEDDING_MODEL: z.enum(EMBEDDING_MODEL_NAMES).default('bge-small-en-v1.5'),
+  SEARCH_METHOD: z.enum(SEARCH_METHODS).default('hybrid'),
   // Compose passes an empty string when the key is not set.
   ANTHROPIC_API_KEY: z
     .string()

@@ -13,10 +13,14 @@ x-api: &api
     POSTGRES_USER: ${POSTGRES_USER:-watson}
     POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-watson}
     POSTGRES_DB: ${POSTGRES_DB:-watson}
+    EMBEDDING_MODEL: ${EMBEDDING_MODEL:-bge-small-en-v1.5}
+    SEARCH_METHOD: ${SEARCH_METHOD:-hybrid}
+    GIT_COMMIT: ${GIT_COMMIT:-}
     ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
   volumes:
     - ./apps/api/src:/app/apps/api/src
     - ./data:/app/data
+    - ./evals:/app/evals
 
 services:
   db:

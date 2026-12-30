@@ -52,9 +52,15 @@ export async function storeCorpus(
 
   await knex.transaction(async (trx) => {
     await trx('works').delete();
+    await trx('corpus_info').delete();
+    await trx('corpus_info').insert({ chunking: JSON.stringify(chunking) });
     await trx.batchInsert('works', workRows, 500);
     await trx.batchInsert('sections', sectionRows, 500);
     await trx.batchInsert('chunks', chunkRows, 500);
+    await trx.raw(`
+      INSERT INTO chunk_terms (term, chunk_id, frequency)
+      SELECT t.lexeme, c.id, cardinality(t.positions)
+      FROM chunks c CROSS JOIN LATERAL unnest(to_tsvector('english', c.content)) t`);
   });
   return { works: workRows.length, sections: sectionRows.length, chunks: chunkRows.length };
 }

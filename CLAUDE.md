@@ -26,6 +26,8 @@ specification (in Russian): read it before starting a stage.
 - `npm run stop`: stop the containers. `docker compose down -v` also deletes the database.
 - `npm run db:migrate`, `npm run db:rollback`, `npm run db:make-migration -- <name>`
 - `npm run ingest`: rebuild the corpus. `npm run corpus:samples -- [id ...]`: print chunks
+- `npm run embed [-- --force]`: compute missing vectors; needed after every ingest (about 7 min)
+- `npm run search -- "question"`: try the search. `npm run eval:retrieval`: hit@5 and MRR, free
 - `npm test`, `npm run lint`, `npm run typecheck`, `npm run format`: run on the host, after
   `npm install`
 
@@ -54,6 +56,20 @@ specification (in Russian): read it before starting a stage.
   on every re-chunking.
 - Stored text uses straight quotes and em dashes. Normalize any text before comparing it.
 - Download only from the Gutenberg mirror, with the pause; never from www.gutenberg.org.
+
+## Search and evals
+
+- `embeddings/models.ts` is the registry of models. A new model needs an entry there and a migration
+  for its own table. `SearchService` is shared by the chat and the evals; do not fork it.
+- `evals/questions.json` is the reference set, reviewed by the user. Do not change questions or
+  quotes to improve a score; tell the user when one looks wrong. Any edit makes runs incomparable.
+- Each item in `evidence` is one fact; `anyOf` lists verbatim quotes that state it, and any of them
+  counts. A quote must fit in one chunk. The eval checks this before searching.
+- `SEARCH_METHOD` is hybrid (BM25 over `chunk_terms` plus vectors, merged with RRF), keyword or
+  vector. Compare with `npm run eval:retrieval -- --method <name>`.
+- Tried on 2026-12-30 without a clear gain: 60-word windows, mean pooling, centred vectors, removing
+  names from the query, and reranking with ms-marco-MiniLM-L-6-v2 and bge-reranker-base.
+- `evals/runs/` is history and is committed.
 
 ## RAG constraints
 

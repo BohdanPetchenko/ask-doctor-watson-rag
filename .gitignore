@@ -10,3 +10,5 @@ coverage/
 
 # Downloaded texts, recreated by `npm run ingest`
 data/raw/
+# Embedding model files, downloaded on first use
+data/models/
