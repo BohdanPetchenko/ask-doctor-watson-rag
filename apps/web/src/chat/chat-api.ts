@@ -39,6 +39,9 @@ export async function* streamReply(
   });
   // The proxy of the dev server answers with a 5xx when the API is down.
   if (response.status >= 500) throw new ChatError(UNREACHABLE);
+  if (response.status === 429) {
+    throw new ChatError('That was a great many questions. Please wait a minute.');
+  }
   if (!response.ok || !response.body) {
     throw new ChatError(`The API did not accept the question (HTTP ${response.status}).`);
   }

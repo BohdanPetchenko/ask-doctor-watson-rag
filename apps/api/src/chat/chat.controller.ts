@@ -6,13 +6,16 @@ import {
   type MessageEvent,
   RequestMethod,
   Sse,
+  UseGuards,
 } from '@nestjs/common';
+import { ThrottlerGuard } from '@nestjs/throttler';
 import { Observable } from 'rxjs';
 import { z } from 'zod';
 import { chatRequestSchema } from './chat-request.js';
 import { ChatService } from './chat.service.js';
 
 @Controller('chat')
+@UseGuards(ThrottlerGuard)
 export class ChatController {
   constructor(private readonly chat: ChatService) {}
 

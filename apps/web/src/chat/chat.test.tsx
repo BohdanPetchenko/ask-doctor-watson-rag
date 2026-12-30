@@ -279,6 +279,11 @@ it.each([
     () => fetchMock.mockResolvedValueOnce(new Response('', { status: 400 })),
     /400/,
   ],
+  [
+    'too many questions',
+    () => fetchMock.mockResolvedValueOnce(new Response('', { status: 429 })),
+    /wait a minute/,
+  ],
   ['an answer that stops halfway', () => openReply().close(), /cut off/],
 ])('reports %s', async (_name, prepare, message) => {
   prepare();

@@ -112,6 +112,8 @@ specification (in Russian): read it before starting a stage.
   as server-sent events. All of an event is in `data`. Once the stream has started, errors are events too.
 - `answer` must stay the first field of the reply schema: `readPartialAnswer` shows it while the quotes
   are still being written.
+- `http/local-only.ts` answers only pages of this computer (`Host` and `Origin`), and only JSON bodies are read:
+  otherwise any website could spend money through a form. The chat takes 20 questions a minute. Keep all three.
 - History lives in the browser. `QuestionRewriterService` turns a follow-up into a standalone question, and
   only that goes to search and to Claude. The evals use the same service; `standalone` in the reference
   set is for the judge and `eval:retrieval`.

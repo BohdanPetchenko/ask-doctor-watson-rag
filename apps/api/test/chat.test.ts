@@ -1,13 +1,15 @@
 import type { Server } from 'node:http';
-import type { INestApplication } from '@nestjs/common';
 import { Logger } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
+import { ThrottlerModule } from '@nestjs/throttler';
 import request from 'supertest';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { type AskOptions, AnswersService } from '../src/answers/answers.service.js';
 import { readPartialAnswer } from '../src/answers/partial-answer.js';
 import { NOT_ENGLISH_ANSWER } from '../src/answers/prompt.js';
 import { ChatController } from '../src/chat/chat.controller.js';
+import { QUESTION_LIMIT } from '../src/chat/chat.module.js';
 import { ChatService } from '../src/chat/chat.service.js';
 import { isMostlyLatin } from '../src/chat/latin-script.js';
 import { QuestionRewriterService } from '../src/chat/question-rewriter.service.js';
@@ -15,6 +17,7 @@ import { ClaudeClient } from '../src/claude/claude.client.js';
 import { ENV } from '../src/config/config.module.js';
 import { loadEnv } from '../src/config/env.js';
 import { EmbeddingsService } from '../src/embeddings/embeddings.service.js';
+import { configureHttp } from '../src/http/configure-http.js';
 import { UserFacingError } from '../src/user-facing-error.js';
 
 const env = loadEnv({ POSTGRES_USER: 'u', POSTGRES_PASSWORD: 'p', POSTGRES_DB: 'd' });
@@ -27,7 +30,7 @@ const claude = { ask: vi.fn() };
 const answers = {
   ask: vi.fn<(question: string, options: AskOptions) => Promise<typeof answer>>(),
 };
-let app: INestApplication<Server>;
+let app: NestExpressApplication<Server>;
 
 beforeEach(async () => {
   vi.spyOn(Logger.prototype, 'error').mockReturnValue();
@@ -37,6 +40,7 @@ beforeEach(async () => {
   });
   claude.ask.mockResolvedValue({ reply: { question: ' Whom did Moran kill? ' }, usage: {} });
   const module = await Test.createTestingModule({
+    imports: [ThrottlerModule.forRoot([QUESTION_LIMIT])],
     controllers: [ChatController],
     providers: [
       ChatService,
@@ -47,7 +51,8 @@ beforeEach(async () => {
       { provide: EmbeddingsService, useValue: { assertFullyEmbedded: () => Promise.resolve() } },
     ],
   }).compile();
-  app = module.createNestApplication();
+  app = module.createNestApplication<NestExpressApplication<Server>>({ bodyParser: false });
+  configureHttp(app);
   await app.init();
 });
 afterEach(async () => {
@@ -127,6 +132,25 @@ it('rejects invalid requests before the stream starts', async () => {
     await post(body).expect(400);
   }
   expect(answers.ask).not.toHaveBeenCalled();
+});
+
+it('answers only pages of this computer', async () => {
+  const body = { question: 'Who ran?' };
+  await post(body).set('Origin', 'https://evil.example').expect(403);
+  await post(body).set('Origin', 'null').expect(403);
+  await post(body).set('Origin', 'http://localhost.evil.example').expect(403);
+  await post(body).set('Host', 'evil.example:3000').expect(403);
+  // An HTML form, which a browser sends to any website without asking.
+  await post(body).type('form').expect(400);
+  expect(answers.ask).not.toHaveBeenCalled();
+
+  await post(body).set('Origin', 'http://localhost:5173').set('Host', 'api:3000').expect(200);
+});
+
+it('limits the number of questions in a minute', async () => {
+  for (let i = 0; i < QUESTION_LIMIT.limit; i++) await post({ question: 'Who ran?' }).expect(200);
+  await post({ question: 'Who ran?' }).expect(429);
+  expect(answers.ask).toHaveBeenCalledTimes(QUESTION_LIMIT.limit);
 });
 
 it('stops the paid request when the reader leaves', async () => {
