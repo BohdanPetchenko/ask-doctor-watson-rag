@@ -7,3 +7,6 @@ coverage/
 .env.*
 !.env.example
 .DS_Store
+
+# Downloaded texts, recreated by `npm run ingest`
+data/raw/

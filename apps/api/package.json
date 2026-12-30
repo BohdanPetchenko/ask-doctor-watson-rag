@@ -9,7 +9,9 @@
     "test": "vitest run",
     "db:migrate": "tsx src/database/cli.ts latest",
     "db:rollback": "tsx src/database/cli.ts rollback",
-    "db:make-migration": "tsx src/database/cli.ts make"
+    "db:make-migration": "tsx src/database/cli.ts make",
+    "ingest": "tsx src/corpus/ingest.cli.ts",
+    "corpus:samples": "tsx src/corpus/samples.cli.ts"
   },
   "dependencies": {
     "@nestjs/common": "^12.8.0",

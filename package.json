@@ -14,6 +14,8 @@
     "db:migrate": "docker compose run --rm --build migrate",
     "db:rollback": "docker compose run --rm --build migrate npm run db:rollback",
     "db:make-migration": "docker compose run --rm --build migrate npm run db:make-migration --",
+    "ingest": "docker compose run --rm --build migrate sh -c \"npm run db:migrate && npm run ingest\"",
+    "corpus:samples": "docker compose run --rm migrate npm run -s corpus:samples --",
     "build": "npm run build --workspaces",
     "typecheck": "npm run typecheck --workspaces",
     "test": "npm run test --workspaces",

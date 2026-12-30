@@ -25,6 +25,7 @@ specification (in Russian): read it before starting a stage.
 - `npm run dev`: build and start db, migrations, API (:3000) and web (:5173)
 - `npm run stop`: stop the containers. `docker compose down -v` also deletes the database.
 - `npm run db:migrate`, `npm run db:rollback`, `npm run db:make-migration -- <name>`
+- `npm run ingest`: rebuild the corpus. `npm run corpus:samples -- [id ...]`: print chunks
 - `npm test`, `npm run lint`, `npm run typecheck`, `npm run format`: run on the host, after
   `npm install`
 
@@ -43,6 +44,16 @@ specification (in Russian): read it before starting a stage.
   search use `pgvector/knex`; use `knex.raw` when a query is clearer as SQL.
 - Never edit a migration that has been committed; add a new one.
 - TypeScript stays on 6.0 until Nest CLI and typescript-eslint support 7.
+
+## Corpus
+
+- Pipeline in `apps/api/src/corpus`: download, `clean.ts`, `parse.ts` (works and sections, checked
+  against the counts in `manifest.ts`), `chunk.ts`, `store.ts`.
+- `chunks.content` is exactly `sections.content.slice(char_start, char_end)`. Keep it that way: quote
+  checks rely on it, and eval references should point to text, not to chunk ids, because ids change
+  on every re-chunking.
+- Stored text uses straight quotes and em dashes. Normalize any text before comparing it.
+- Download only from the Gutenberg mirror, with the pause; never from www.gutenberg.org.
 
 ## RAG constraints
 

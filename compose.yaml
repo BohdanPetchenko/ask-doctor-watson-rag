@@ -16,6 +16,7 @@ x-api: &api
     ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
   volumes:
     - ./apps/api/src:/app/apps/api/src
+    - ./data:/app/data
 
 services:
   db:
