@@ -20,6 +20,8 @@
     "search": "docker compose run --rm migrate npm run -s search --",
     "ask": "docker compose run --rm --build migrate npm run -s ask --",
     "eval:retrieval": "GIT_COMMIT=$(git describe --always --dirty --abbrev=12 --exclude='*') docker compose run --rm --build migrate npm run -s eval:retrieval --",
+    "eval:answers": "GIT_COMMIT=$(git describe --always --dirty --abbrev=12 --exclude='*') docker compose run --rm --build migrate npm run -s eval:answers --",
+    "eval": "GIT_COMMIT=$(git describe --always --dirty --abbrev=12 --exclude='*') docker compose run --rm --build migrate npm run -s eval --",
     "build": "npm run build --workspaces",
     "typecheck": "npm run typecheck --workspaces",
     "test": "npm run test --workspaces",

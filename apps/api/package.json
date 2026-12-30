@@ -15,7 +15,9 @@
     "embed": "nest build && node dist/embeddings/embed.cli.js",
     "search": "nest build && node dist/search/search.cli.js",
     "ask": "nest build && node dist/answers/ask.cli.js",
-    "eval:retrieval": "nest build && node dist/evals/retrieval.cli.js"
+    "eval:retrieval": "nest build && node dist/evals/retrieval.cli.js",
+    "eval:answers": "nest build && node dist/evals/answers.cli.js",
+    "eval": "nest build && node dist/evals/retrieval.cli.js && node dist/evals/answers.cli.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",

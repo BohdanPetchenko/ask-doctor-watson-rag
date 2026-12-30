@@ -1,3 +1,4 @@
+import { describeFlips, describeMetrics, describeSettings } from './compare.js';
 import { isHit, type RetrievalMetrics, type RetrievalOutcome } from './retrieval-metrics.js';
 
 export interface RetrievalRun {
@@ -18,22 +19,10 @@ export function compareRuns(previous: RetrievalRun, current: RetrievalRun): stri
   if (previous.datasetHash !== current.datasetHash) {
     lines.push('  WARNING: the questions have changed, so the results are NOT comparable.');
   }
-  for (const key of ['embeddingModel', 'chunking', 'search'] as const) {
-    const [before, after] = [JSON.stringify(previous[key]), JSON.stringify(current[key])];
-    if (before !== after) lines.push(`  ${key}: ${before} -> ${after}`);
-  }
-  for (const key of ['hitAt5', 'mrr', 'factRecallAt5'] as const) {
-    const delta = current.metrics[key] - previous.metrics[key];
-    const sign = delta >= 0 ? '+' : '';
-    lines.push(
-      `  ${key}: ${previous.metrics[key].toFixed(3)} -> ${current.metrics[key].toFixed(3)} (${sign}${delta.toFixed(3)})`,
-    );
-  }
-  const before = new Map(previous.outcomes.map((outcome) => [outcome.id, isHit(outcome)]));
-  const changed = (hit: boolean) =>
-    current.outcomes.filter((o) => isHit(o) === hit && before.get(o.id) === !hit).map((o) => o.id);
-  const [fixed, broken] = [changed(true), changed(false)];
-  if (fixed.length) lines.push(`  now found: ${fixed.join(', ')}`);
-  if (broken.length) lines.push(`  now missed: ${broken.join(', ')}`);
-  return lines;
+  return [
+    ...lines,
+    ...describeSettings(previous, current, ['embeddingModel', 'chunking', 'search']),
+    ...describeMetrics(previous.metrics, current.metrics, ['hitAt5', 'mrr', 'factRecallAt5']),
+    ...describeFlips(previous.outcomes, current.outcomes, isHit, ['now found', 'now missed']),
+  ];
 }

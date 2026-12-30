@@ -4,7 +4,8 @@ import type { Env } from '../config/env.js';
 import { CorpusService } from '../corpus/corpus.service.js';
 import { EmbeddingsService } from '../embeddings/embeddings.service.js';
 import type { SearchMethod } from '../search/search-method.js';
-import { RERANK_CANDIDATES, SearchService } from '../search/search.service.js';
+import { SearchService } from '../search/search.service.js';
+import { describeSearch } from './describe-search.js';
 import { QuestionsService } from './questions.service.js';
 import {
   type RetrievalOutcome,
@@ -54,21 +55,14 @@ export class RetrievalEvalService {
       datasetHash: hash,
       embeddingModel: this.env.EMBEDDING_MODEL,
       chunking: await this.corpus.getChunking(),
-      search: {
-        method,
-        depth: SEARCH_DEPTH,
-        ...(method === 'rerank' && {
-          reranker: this.env.RERANK_MODEL,
-          rerankCandidates: RERANK_CANDIDATES,
-        }),
-      },
+      search: describeSearch(method, SEARCH_DEPTH, this.env),
       metrics: summarize(outcomes),
       metricsByCategory: Object.fromEntries(
         categories.map((name) => [name, summarize(outcomes.filter((o) => o.category === name))]),
       ),
       outcomes,
     };
-    const previous = await this.runs.findLatest();
-    return { run, previous, fileName: await this.runs.save(run) };
+    const previous = await this.runs.findLatest('retrieval');
+    return { run, previous, fileName: await this.runs.save('retrieval', run) };
   }
 }

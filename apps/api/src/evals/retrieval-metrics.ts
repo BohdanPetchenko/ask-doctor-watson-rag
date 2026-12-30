@@ -22,16 +22,23 @@ export interface RetrievalMetrics {
   factRecallAt5: number;
 }
 
-export function scoreRetrieval(
-  question: { id: string; category: string; evidence: Evidence[] },
-  results: { title: string; content: string }[],
-): RetrievalOutcome {
-  const ranks = question.evidence.map(({ anyOf }) => {
+type Passage = { title: string; content: string };
+
+/** For each fact, the rank of the first passage that states it, or Infinity. */
+export function findFactRanks(evidence: Evidence[], results: Passage[]): number[] {
+  return evidence.map(({ anyOf }) => {
     const index = results.findIndex((result) =>
       anyOf.some(({ work, quote }) => result.title === work && result.content.includes(quote)),
     );
     return index < 0 ? Infinity : index + 1;
   });
+}
+
+export function scoreRetrieval(
+  question: { id: string; category: string; evidence: Evidence[] },
+  results: Passage[],
+): RetrievalOutcome {
+  const ranks = findFactRanks(question.evidence, results);
   const best = Math.min(...ranks);
   return {
     id: question.id,

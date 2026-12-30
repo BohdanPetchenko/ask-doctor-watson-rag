@@ -10,6 +10,9 @@ const optionalKey = z
   .optional()
   .transform((value) => value || undefined);
 
+const effort = z.enum(['low', 'medium', 'high', 'xhigh', 'max']);
+export type Effort = z.infer<typeof effort>;
+
 const envSchema = z.object({
   PORT: port.default(3000),
   POSTGRES_HOST: z.string().min(1).default('localhost'),
@@ -24,9 +27,12 @@ const envSchema = z.object({
   VOYAGE_API_KEY: optionalKey,
   ANTHROPIC_API_KEY: optionalKey,
   ANSWER_MODEL: z.string().min(1).default('claude-haiku-5-5'),
-  ANSWER_EFFORT: z.enum(['low', 'medium', 'high', 'xhigh', 'max']).default('medium'),
+  ANSWER_EFFORT: effort.default('medium'),
   /** How many passages Claude gets. */
   ANSWER_PASSAGES: z.coerce.number().int().min(1).max(30).default(5),
+  /** Grades answers in the evals. Changing it makes runs incomparable. */
+  JUDGE_MODEL: z.string().min(1).default('claude-sonnet-5-6'),
+  JUDGE_EFFORT: effort.default('medium'),
 });
 
 export type Env = z.infer<typeof envSchema>;

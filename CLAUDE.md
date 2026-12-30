@@ -28,6 +28,8 @@ specification (in Russian): read it before starting a stage.
 - `npm run ingest`: rebuild the corpus. `npm run corpus:samples -- [id ...]`: print chunks
 - `npm run embed [-- --force]`: compute missing vectors; needed after every ingest (about 7 min)
 - `npm run search -- "question"`: try the search. `npm run eval:retrieval`: hit@5 and MRR, free
+- `npm run eval:answers -- --ids <id,...>`: grade some questions (about $0.01-0.02 each, not saved). With
+  `-- --yes` all 45 (about $0.90): ask the user first. `npm run eval -- --yes` runs both evals
 - `npm test`, `npm run lint`, `npm run typecheck`, `npm run format`: run on the host, after
   `npm install`
 
@@ -43,7 +45,7 @@ specification (in Russian): read it before starting a stage.
 - Compose mounts only the `src` folders. Changes to dependencies or config files need a rebuild
   (`npm run dev`).
 - The API has three layers inside feature modules (`health`, `corpus`, `embeddings`, `search`,
-  `answers`, `evals`): `*.controller.ts` and `*.cli.ts` handle input and output, `*.service.ts` hold the
+  `answers`, `evals`, and the API clients in `voyage` and `claude`): `*.controller.ts` and `*.cli.ts` handle input and output, `*.service.ts` hold the
   logic, `*.repository.ts` (database, files) and `*.client.ts` (Voyage, Claude) reach the outside. Calls
   go down only. ESLint rejects Knex outside repositories and repositories in controllers or commands.
 - Pure functions (`chunk.ts`, `fuse-rankings.ts`, `retrieval-metrics.ts`) stay plain, without DI.
@@ -100,7 +102,16 @@ specification (in Russian): read it before starting a stage.
 - Chapter titles are not sent to Claude: "Reminiscences of John Watson" made Watson claim the murderer's
   words as his own.
 - `ANSWER_PASSAGES` is 5: ten passages gave multi-part questions 52% of the facts instead of 48%.
-- Prices in `answers/pricing.ts` are copied from the pricing page. Update them with the model.
+- Prices in `claude/pricing.ts` are copied from the pricing page. Update them with the model.
+
+## Judge
+
+- `evals/judge-prompt.ts` and `JUDGE_MODEL` are frozen: any change makes runs incomparable and needs a new
+  baseline. `correct` means that everything asked is answered; extra details of the reference are
+  optional.
+- Low `factsInPassages` points at search, otherwise look at the answer prompt.
+- Known weakness of the answers: Haiku mixes up people and places when it retells a passage, for example
+  Stangerson's death told as Drebber's.
 
 ## RAG constraints
 

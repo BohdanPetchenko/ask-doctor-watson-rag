@@ -1,9 +1,9 @@
 import { parseArgs } from 'node:util';
+import { ClaudeError } from '../claude/claude-error.js';
 import { runCli } from '../cli.js';
 import { EmbeddingsService } from '../embeddings/embeddings.service.js';
 import { QuestionsService } from '../evals/questions.service.js';
 import { type Answer, AnswersService } from './answers.service.js';
-import { ClaudeError } from './claude-error.js';
 
 const USAGE = `Usage: npm run ask -- "your question"
        npm run ask -- --ids toby,rache-meaning   (questions from evals/questions.json)`;

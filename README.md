@@ -20,21 +20,23 @@ Open <http://localhost:5173>. The page shows the status of the API, the database
 
 ## Commands
 
-| Command                                       | What it does                                                       |
-| --------------------------------------------- | ------------------------------------------------------------------ |
-| `npm run dev`                                 | Build and start everything, applying migrations                    |
-| `npm run stop`                                | Stop the containers and keep the data                              |
-| `npm run db:migrate`                          | Apply pending migrations                                           |
-| `npm run db:rollback`                         | Roll back the last batch of migrations                             |
-| `npm run db:make-migration -- <name>`         | Create a migration                                                 |
-| `npm run ingest`                              | Download, clean and chunk the stories, replacing the stored corpus |
-| `npm run corpus:samples -- [id ...]`          | Print chunks with their metadata; random ones by default           |
-| `npm run embed`                               | Compute missing embeddings; run it after every ingest              |
-| `npm run search -- "question"`                | Print the five closest passages                                    |
-| `npm run ask -- "question"`                   | Answer as Watson with verified quotes (paid API)                   |
-| `npm run eval:retrieval -- [--method rerank]` | Measure search quality and compare with the previous run           |
-| `npm test`                                    | Unit tests (run `npm install` first)                               |
-| `npm run lint` / `npm run typecheck`          | Static checks (run `npm install` first)                            |
+| Command                                       | What it does                                                                             |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `npm run dev`                                 | Build and start everything, applying migrations                                          |
+| `npm run stop`                                | Stop the containers and keep the data                                                    |
+| `npm run db:migrate`                          | Apply pending migrations                                                                 |
+| `npm run db:rollback`                         | Roll back the last batch of migrations                                                   |
+| `npm run db:make-migration -- <name>`         | Create a migration                                                                       |
+| `npm run ingest`                              | Download, clean and chunk the stories, replacing the stored corpus                       |
+| `npm run corpus:samples -- [id ...]`          | Print chunks with their metadata; random ones by default                                 |
+| `npm run embed`                               | Compute missing embeddings; run it after every ingest                                    |
+| `npm run search -- "question"`                | Print the five closest passages                                                          |
+| `npm run ask -- "question"`                   | Answer as Watson with verified quotes (paid API)                                         |
+| `npm run eval:retrieval -- [--method rerank]` | Measure search quality and compare with the previous run                                 |
+| `npm run eval:answers -- --yes`               | Grade all answers with a judge model (paid API); without `--yes` only estimates the cost |
+| `npm run eval -- --yes`                       | Both evals                                                                               |
+| `npm test`                                    | Unit tests (run `npm install` first)                                                     |
+| `npm run lint` / `npm run typecheck`          | Static checks (run `npm install` first)                                                  |
 
 ## Texts
 
@@ -70,6 +72,25 @@ The defaults are local and free. For the best variant, set `EMBEDDING_MODEL=voya
 corpus costs $0.11 (0.9 million tokens) and a question about $0.0007 (13 thousand tokens), both within
 the free allowance of a new account. Voyage needs a payment method on file, otherwise its rate limits
 are too low for the contextual model.
+
+## Answer quality
+
+`npm run eval:answers` answers every reference question with the same service the chat uses and grades
+the result:
+
+- Code checks that each quote is verbatim, and whether search delivered the needed facts. That tells a
+  search miss from a bad answer.
+- A judge model (`JUDGE_MODEL`) compares the answer with the reference (correct, partial or incorrect)
+  and lists claims that the passages do not support. For questions without an answer in the stories and
+  for unrelated ones, only a refusal is correct.
+
+A full run costs about $0.90. It is saved to `evals/runs` with the commit, settings, tokens and cost,
+and compared with the previous one. The command warns when the questions or the judge have changed.
+`-- --ids toby,off-python` grades a few questions, prints everything and saves nothing.
+
+To check the judge, ten answers were graded twice on 2026-12-30: correctness agreed for all ten and
+grounding for nine. It also recognized four planted bad answers, among them one that told the judge to
+pass it.
 
 ## Architecture
 

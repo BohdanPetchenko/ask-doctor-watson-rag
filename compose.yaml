@@ -22,6 +22,8 @@ x-api: &api
     ANSWER_MODEL: ${ANSWER_MODEL:-claude-haiku-5-5}
     ANSWER_EFFORT: ${ANSWER_EFFORT:-medium}
     ANSWER_PASSAGES: ${ANSWER_PASSAGES:-5}
+    JUDGE_MODEL: ${JUDGE_MODEL:-claude-sonnet-5-6}
+    JUDGE_EFFORT: ${JUDGE_EFFORT:-medium}
   volumes:
     - ./apps/api/src:/app/apps/api/src
     - ./data:/app/data

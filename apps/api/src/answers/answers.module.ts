@@ -1,11 +1,11 @@
 import { Module } from '@nestjs/common';
+import { ClaudeModule } from '../claude/claude.module.js';
 import { SearchModule } from '../search/search.module.js';
 import { AnswersService } from './answers.service.js';
-import { ClaudeClient } from './claude.client.js';
 
 @Module({
-  imports: [SearchModule],
-  providers: [AnswersService, ClaudeClient],
+  imports: [SearchModule, ClaudeModule],
+  providers: [AnswersService],
   exports: [AnswersService],
 })
 export class AnswersModule {}

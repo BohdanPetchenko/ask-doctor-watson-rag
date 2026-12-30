@@ -1,16 +1,12 @@
-import type Anthropic from '@anthropic-ai/sdk';
-import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { Inject, Injectable } from '@nestjs/common';
 import { z } from 'zod';
+import { ClaudeClient, type ClaudeUsage } from '../claude/claude.client.js';
 import { ENV } from '../config/config.module.js';
 import type { Env } from '../config/env.js';
 import type { SearchResult } from '../search/chunks.repository.js';
 import { SearchService } from '../search/search.service.js';
-import { ClaudeClient } from './claude.client.js';
-import { costInDollars } from './pricing.js';
 import { FILTERED_ANSWER, SYSTEM_PROMPT, toUserMessage } from './prompt.js';
 
-/** Includes the model's thinking, which is billed as output. */
 const MAX_TOKENS = 4_000;
 
 const replySchema = z.object({
@@ -31,7 +27,9 @@ export interface Answer {
   citations: Citation[];
   /** Quotes that are not in the passage they name. They are never shown. */
   rejectedCitations: number;
-  usage: { inputTokens: number; outputTokens: number; cost: number | null };
+  /** Everything Claude was given. The evals check the answer against it. */
+  passages: SearchResult[];
+  usage: ClaudeUsage;
 }
 
 @Injectable()
@@ -45,39 +43,21 @@ export class AnswersService {
   /** The question must make sense on its own, without earlier messages. */
   async ask(question: string): Promise<Answer> {
     const passages = await this.search.search(question, this.env.ANSWER_PASSAGES);
-    const message = await this.claude.createMessage({
+    const { reply, usage } = await this.claude.ask({
       model: this.env.ANSWER_MODEL,
-      max_tokens: MAX_TOKENS,
-      output_config: { effort: this.env.ANSWER_EFFORT, format: zodOutputFormat(replySchema) },
+      effort: this.env.ANSWER_EFFORT,
+      maxTokens: MAX_TOKENS,
       system: SYSTEM_PROMPT,
-      messages: [{ role: 'user', content: toUserMessage(question, passages) }],
+      prompt: toUserMessage(question, passages),
+      schema: replySchema,
     });
-    const usage = {
-      inputTokens: message.usage.input_tokens,
-      outputTokens: message.usage.output_tokens,
-      cost: costInDollars(this.env.ANSWER_MODEL, message.usage),
-    };
-    // A filtered reply may stop halfway, so its text is dropped.
-    if (message.stop_reason === 'refusal') {
-      return { text: FILTERED_ANSWER, citations: [], rejectedCitations: 0, usage };
+    if (!reply) {
+      return { text: FILTERED_ANSWER, citations: [], rejectedCitations: 0, passages, usage };
     }
-    const { answer, quotes } = parseReply(message);
-    return { text: answer, ...checkQuotes(quotes, passages), usage };
+    const text = reply.answer.trim();
+    if (!text) throw new Error('Claude returned an empty answer');
+    return { text, ...checkQuotes(reply.quotes, passages), passages, usage };
   }
-}
-
-function parseReply(message: Anthropic.Message): z.infer<typeof replySchema> {
-  const json = message.content
-    .filter((block) => block.type === 'text')
-    .map((block) => block.text)
-    .join('');
-  // The format is guaranteed only for a reply that was finished.
-  if (message.stop_reason !== 'end_turn' || !json) {
-    throw new Error(`Claude did not finish the answer (stop reason: ${message.stop_reason})`);
-  }
-  const reply = replySchema.parse(JSON.parse(json));
-  if (!reply.answer.trim()) throw new Error('Claude returned an empty answer');
-  return { ...reply, answer: reply.answer.trim() };
 }
 
 /** The model writes the quotes itself, so nothing is shown before it is found in the passage. */
