@@ -27,12 +27,22 @@ export function pickVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice 
 /** A full stop, unless it belongs to a title or an initial, with the closing quotes and the space. */
 const SENTENCE_END = /(?<!\b(?:Mr|Mrs|Ms|Dr|St|Prof|Col|Capt|[A-Z]))[.!?]["'”’)]*\s+/g;
 
+/** Chrome cuts off a voice from a server after about 15 seconds. This much takes about 10. */
+const MAX_LENGTH = 150;
+
 /**
  * Where the sentence that starts at `from` ends, or null while the rest of it has not arrived. The
- * voice reads by sentences, so it can begin before the answer is complete.
+ * voice reads by sentences, so it can begin before the answer is complete. A very long sentence is
+ * divided after a comma or, without one, between two words.
  */
 export function findSentenceEnd(text: string, from: number, isComplete: boolean): number | null {
   SENTENCE_END.lastIndex = from;
-  if (SENTENCE_END.test(text)) return SENTENCE_END.lastIndex;
-  return isComplete && from < text.length ? text.length : null;
+  const isFound = SENTENCE_END.test(text);
+  const end = isFound ? SENTENCE_END.lastIndex : text.length;
+  if (end - from > MAX_LENGTH) {
+    const part = text.slice(from, from + MAX_LENGTH);
+    const cut = /^.*(?:[,;:]\s|—)/s.exec(part) ?? /^.*\s/s.exec(part);
+    return from + (cut?.[0].length ?? MAX_LENGTH);
+  }
+  return isFound || (isComplete && from < text.length) ? end : null;
 }

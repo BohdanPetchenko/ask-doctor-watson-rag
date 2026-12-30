@@ -35,3 +35,14 @@ it('waits for the rest of a sentence until the answer is complete', () => {
   expect(findSentenceEnd('It was he.', 0, true)).toBe(10);
   expect(findSentenceEnd('It was he.', 10, true)).toBeNull();
 });
+
+it('divides a very long sentence after a comma, or between words', () => {
+  const clause = 'he looked at the old letter for a while, ';
+  const long = clause.repeat(6);
+  const end = findSentenceEnd(long, 0, false) ?? 0;
+  expect(end).toBeLessThanOrEqual(150);
+  expect(long.slice(0, end)).toBe(clause.repeat(3));
+  const words = 'word '.repeat(60);
+  expect(findSentenceEnd(words, 0, false)).toBe(150);
+  expect(findSentenceEnd('x'.repeat(400), 0, true)).toBe(150);
+});

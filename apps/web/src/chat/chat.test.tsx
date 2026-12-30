@@ -186,6 +186,49 @@ it('shows the answer as usual when the voice does not work or is switched off', 
   expect(utterances).toHaveLength(3);
 });
 
+it('shows the rest of the answer when the voice falls silent between two sentences', async () => {
+  isMotionReduced = false;
+  render(<App />);
+  toggleVoice();
+  const reply = openReply();
+  ask('Who?');
+  reply.send(done('It was he. He ran.'));
+  await waitFor(() => expect(utterances).toHaveLength(3));
+  act(() => {
+    utterances[1]?.onstart?.();
+    utterances[1]?.onend?.();
+  });
+  await screen.findByText(/It was he\./);
+  expect(screen.queryByText(/He ran/)).toBeNull();
+  // The second sentence never begins.
+  await screen.findByText(/He ran\./, undefined, { timeout: 6000 });
+  await screen.findByText(/from the stories/);
+}, 10_000);
+
+it('stops reading an answer that is withdrawn and reads the new one', async () => {
+  isMotionReduced = false;
+  render(<App />);
+  toggleVoice();
+  const reply = openReply();
+  ask('Who?');
+  reply.send({ type: 'delta', text: 'It was he. And ' });
+  await waitFor(() => expect(utterances).toHaveLength(2));
+  act(() => utterances[1]?.onstart?.());
+  synthesis.cancel.mockReset();
+  reply.send(done('I must keep my silence.'));
+  await waitFor(() => expect(utterances).toHaveLength(3));
+  expect(synthesis.cancel).toHaveBeenCalled();
+  expect(utterances[2]?.text).toBe('I must keep my silence.');
+
+  // The browser reports the end of the cancelled sentence, which must not count.
+  act(() => {
+    utterances[1]?.onerror?.({ error: 'interrupted' });
+    utterances[2]?.onstart?.();
+    utterances[2]?.onend?.();
+  });
+  await screen.findByText(/keep my silence\./, undefined, { timeout: 3000 });
+});
+
 it('sends earlier turns and shows how a follow-up was understood', async () => {
   render(<App />);
   const first = openReply();

@@ -1,4 +1,4 @@
-import { Volume2Icon, VolumeXIcon } from 'lucide-react';
+import { SquarePenIcon, Volume2Icon, VolumeXIcon } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Toggle } from '@/components/ui/toggle';
@@ -61,8 +61,8 @@ export function Chat() {
 
   return (
     <div className="relative flex h-svh flex-col overflow-hidden">
-      <header className="z-10 flex shrink-0 items-center justify-between bg-floor px-4 py-2 wide:absolute wide:top-3 wide:right-12 wide:w-(--talk) wide:bg-transparent wide:px-0">
-        <h1 className="text-2xl font-extrabold wide:text-3xl">Doctor Watson</h1>
+      <header className="@container z-10 flex shrink-0 items-center justify-between bg-floor px-4 py-2 wide:absolute wide:top-3 wide:right-12 wide:w-(--talk) wide:bg-transparent wide:px-0">
+        <h1 className="whitespace-nowrap text-2xl font-extrabold wide:text-3xl">Doctor Watson</h1>
         <div className="flex gap-2">
           {voice.isSupported && (
             <Toggle
@@ -78,14 +78,18 @@ export function Chat() {
           )}
           <Button
             variant="outline"
-            className="h-11 border-2 bg-transparent px-4 text-base font-bold"
+            aria-label="New conversation"
+            title="New conversation"
+            className="size-11 border-2 bg-transparent px-0 text-base font-bold @sm:w-auto @sm:px-4"
             disabled={!turns.length}
             onClick={() => {
               reset();
               input.current?.focus();
             }}
           >
-            New conversation
+            {/* The words do not fit beside the name on a phone. */}
+            <SquarePenIcon className="size-5 @sm:hidden" />
+            <span className="hidden @sm:inline">New conversation</span>
           </Button>
         </div>
       </header>
